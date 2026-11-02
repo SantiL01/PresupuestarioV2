@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paleta del modo oscuro: mismos nombres que values/colors.xml -->
+<resources>
+    <color name="background">#121318</color>
+    <color name="card_background">#1E2029</color>
+    <color name="primary_blue">#5B86F8</color>
+    <color name="primary_blue_dark">#3B6DF6</color>
+
+    <color name="text_primary">#ECEDF2</color>
+    <color name="text_secondary">#9A9DAA</color>
+
+    <color name="status_pending">#F5B759</color>
+    <color name="status_overdue">#F06A6E</color>
+    <color name="status_paid">#3FCB80</color>
+
+    <color name="icon_check">#3FCB80</color>
+    <color name="icon_eye">#5B86F8</color>
+    <color name="icon_warning">#F5B759</color>
+
+    <color name="avatar_bg">#43361C</color>
+    <color name="avatar_text">#F2C46B</color>
+
+    <color name="quick_presupuesto_bg">#25304F</color>
+    <color name="quick_factura_bg">#2E2A4D</color>
+    <color name="quick_gasto_bg">#43371F</color>
+    <color name="quick_cliente_bg">#1D382A</color>
+
+    <color name="client_avatar_bg_1">#25304F</color>
+    <color name="client_avatar_text_1">#7FA2FF</color>
+    <color name="client_avatar_bg_2">#1D382A</color>
+    <color name="client_avatar_text_2">#3FCB80</color>
+    <color name="client_avatar_bg_3">#1A3830</color>
+    <color name="client_avatar_text_3">#3CC79B</color>
+    <color name="client_avatar_bg_4">#262E4D</color>
+    <color name="client_avatar_text_4">#8199F0</color>
+    <color name="client_avatar_bg_5">#35284A</color>
+    <color name="client_avatar_text_5">#C292EE</color>
+
+    <color name="input_background">#2A2D38</color>
+    <color name="pill_border">#33364A</color>
+    <color name="error_text">#F06A6E</color>
+    <color name="accent_purple">#A08BFF</color>
+    <color name="accent_green">#3FCB80</color>
+    <color name="chip_blue_bg">#25304F</color>
+    <color name="on_primary">#FFFFFF</color>
+</resources>

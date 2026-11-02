@@ -19,6 +19,7 @@ import com.example.presupuestariov2.R;
 import com.example.presupuestariov2.ui.controladores.base.BaseFragment;
 import com.example.presupuestariov2.ui.viewmodels.MasViewModel;
 import com.example.presupuestariov2.utils.PreferencesManager;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 public class MasFragment extends BaseFragment {
 
@@ -27,7 +28,8 @@ public class MasFragment extends BaseFragment {
     private MasViewModel viewModel;
     private ProgressBar pbLoading;
     private View contentAccount;
-    private TextView tvUserInitials, tvUserName, tvUserEmail, tvDueDays;
+    private TextView tvUserInitials, tvUserName, tvUserEmail, tvDueDays, tvDarkModeState;
+    private MaterialSwitch switchDarkMode;
 
     public MasFragment() {}
 
@@ -49,7 +51,11 @@ public class MasFragment extends BaseFragment {
             tvUserEmail = root.findViewById(R.id.tvUserEmail);
             tvDueDays = root.findViewById(R.id.tvDueDays);
 
+            tvDarkModeState = root.findViewById(R.id.tvDarkModeState);
+            switchDarkMode = root.findViewById(R.id.switchDarkMode);
+
             root.findViewById(R.id.cardDueDays).setOnClickListener(v -> showDueDaysDialog());
+            root.findViewById(R.id.cardDarkMode).setOnClickListener(v -> viewModel.toggleDarkMode());
             root.findViewById(R.id.cardLogout).setOnClickListener(v -> confirmLogout());
         } catch (Exception e) {
             Log.e(TAG, "setupViews error", e);
@@ -69,6 +75,12 @@ public class MasFragment extends BaseFragment {
 
         viewModel.getDueDays().observe(getViewLifecycleOwner(), days -> {
             if (days != null) tvDueDays.setText(days + " días");
+        });
+
+        viewModel.getDarkMode().observe(getViewLifecycleOwner(), enabled -> {
+            boolean on = enabled != null && enabled;
+            switchDarkMode.setChecked(on);
+            tvDarkModeState.setText(on ? "Activado" : "Desactivado");
         });
 
         viewModel.getStatus().observe(getViewLifecycleOwner(), state ->
@@ -135,5 +147,7 @@ public class MasFragment extends BaseFragment {
         tvUserName = null;
         tvUserEmail = null;
         tvDueDays = null;
+        tvDarkModeState = null;
+        switchDarkMode = null;
     }
 }

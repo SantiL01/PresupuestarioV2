@@ -18,7 +18,13 @@ public class MasViewModel extends BaseViewModel {
     private final MutableLiveData<User> user = new MutableLiveData<>();
     private final MutableLiveData<Integer> dueDays =
             new MutableLiveData<>(PreferencesManager.getInstance().getDueDays());
+    private final MutableLiveData<Boolean> darkMode =
+            new MutableLiveData<>(PreferencesManager.getInstance().isDarkMode());
     private final MutableLiveData<Boolean> loggedOut = new MutableLiveData<>(false);
+
+    public LiveData<Boolean> getDarkMode() {
+        return darkMode;
+    }
 
     public LiveData<User> getUser() {
         return user;
@@ -60,6 +66,14 @@ public class MasViewModel extends BaseViewModel {
         PreferencesManager.getInstance().setDueDays(days);
         dueDays.setValue(PreferencesManager.getInstance().getDueDays());
         Log.i(TAG, "setDueDays: " + days);
+    }
+
+    // Cambiar el modo recrea la Activity para aplicar la nueva paleta
+    public void toggleDarkMode() {
+        boolean enabled = !PreferencesManager.getInstance().isDarkMode();
+        darkMode.setValue(enabled);
+        PreferencesManager.getInstance().setDarkMode(enabled);
+        Log.i(TAG, "toggleDarkMode: " + enabled);
     }
 
     public void logout() {

@@ -12,6 +12,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
@@ -39,6 +40,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int TAB_CLIENTES = 2;
     private static final int TAB_COBROS = 3;
     private static final int TAB_MAS = 4;
+    private static final String KEY_CURRENT_TAB = "current_tab";
 
     private int currentTab = TAB_INICIO;
 
@@ -94,7 +96,17 @@ public class MainActivity extends AppCompatActivity {
 
         if (savedInstanceState == null) {
             navigateTo(TAB_INICIO);
+        } else {
+            // Al recrearse (ej: cambio de tema) se conserva la pestaña activa
+            currentTab = savedInstanceState.getInt(KEY_CURRENT_TAB, TAB_INICIO);
+            highlightTab(currentTab);
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(KEY_CURRENT_TAB, currentTab);
     }
 
     @Override

@@ -60,7 +60,7 @@
             android:layout_marginTop="6dp"
             android:text="Cobros"
             android:textSize="12sp"
-            android:textColor="#7B5CFA" />
+            android:textColor="@color/accent_purple" />
     </LinearLayout>
 
     <LinearLayout
@@ -88,7 +88,7 @@
             android:layout_marginTop="6dp"
             android:text="Cliente"
             android:textSize="12sp"
-            android:textColor="#2FB86E" />
+            android:textColor="@color/accent_green" />
     </LinearLayout>
 
 </LinearLayout>

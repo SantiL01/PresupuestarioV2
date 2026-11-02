@@ -5,7 +5,8 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
     app:cardCornerRadius="12dp"
-    app:cardElevation="2dp">
+    app:cardElevation="2dp"
+    app:cardBackgroundColor="@color/card_background">
 
     <RelativeLayout
         android:layout_width="match_parent"
@@ -19,7 +20,7 @@
             android:text="Presupuesto #000"
             android:textStyle="bold"
             android:textSize="16sp"
-            android:textColor="#212529" />
+            android:textColor="@color/text_primary" />
 
         <TextView
             android:id="@+id/tvStatus"
@@ -38,7 +39,7 @@
             android:layout_marginTop="4dp"
             android:text="Nombre Cliente"
             android:textSize="14sp"
-            android:textColor="#6C757D" />
+            android:textColor="@color/text_secondary" />
 
         <TextView
             android:id="@+id/tvDate"
@@ -48,7 +49,7 @@
             android:layout_marginTop="8dp"
             android:text="17 Sep 2026"
             android:textSize="12sp"
-            android:textColor="#ADB5BD" />
+            android:textColor="@color/text_secondary" />
 
         <TextView
             android:id="@+id/tvAmount"
@@ -60,7 +61,7 @@
             android:text="$0.00"
             android:textStyle="bold"
             android:textSize="16sp"
-            android:textColor="#212529" />
+            android:textColor="@color/text_primary" />
 
     </RelativeLayout>
 </androidx.cardview.widget.CardView>

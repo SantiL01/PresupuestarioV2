@@ -4,12 +4,15 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import androidx.appcompat.app.AppCompatDelegate;
+
 public class PreferencesManager {
 
     private static final String TAG = "Utils_Prefs";
     private static final String PREFS_NAME = "presupuestario_prefs";
     private static final String KEY_DUE_DAYS = "due_days";
     private static final String KEY_SESSION_USER_ID = "session_user_id";
+    private static final String KEY_DARK_MODE = "dark_mode";
 
     public static final int DEFAULT_DUE_DAYS = 30;
     public static final int[] DUE_DAYS_OPTIONS = {15, 30, 60, 90};
@@ -34,7 +37,29 @@ public class PreferencesManager {
     public synchronized void init(Context context) {
         if (prefs != null) return;
         prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        applyNightMode();
         Log.d(TAG, "init ok");
+    }
+
+    // ===== Tema =====
+
+    public boolean isDarkMode() {
+        if (prefs == null) return false;
+        return prefs.getBoolean(KEY_DARK_MODE, false);
+    }
+
+    public void setDarkMode(boolean enabled) {
+        if (prefs == null) return;
+        prefs.edit().putBoolean(KEY_DARK_MODE, enabled).apply();
+        applyNightMode();
+        Log.i(TAG, "setDarkMode " + enabled);
+    }
+
+    // El tema lo decide la app, no el teléfono: así los colores nunca se mezclan
+    private void applyNightMode() {
+        AppCompatDelegate.setDefaultNightMode(isDarkMode()
+                ? AppCompatDelegate.MODE_NIGHT_YES
+                : AppCompatDelegate.MODE_NIGHT_NO);
     }
 
     public int getDueDays() {
