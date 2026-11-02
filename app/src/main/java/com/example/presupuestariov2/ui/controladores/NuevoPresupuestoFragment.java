@@ -25,10 +25,13 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.presupuestariov2.R;
+import com.example.presupuestariov2.data.modelos.Budget;
 import com.example.presupuestariov2.data.modelos.BudgetItem;
 import com.example.presupuestariov2.data.modelos.Client;
 import com.example.presupuestariov2.ui.adaptadores.NuevoItemAdapter;
 import com.example.presupuestariov2.ui.viewmodels.NuevoPresupuestoViewModel;
+import com.example.presupuestariov2.ui.viewmodels.state.UiStatus;
+import com.example.presupuestariov2.utils.PdfExporter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,12 +40,13 @@ import java.util.Locale;
 public class NuevoPresupuestoFragment extends Fragment {
 
     private static final String TAG = "UI_NuevoPresupuesto";
+    private static final String ARG_EDIT_BUDGET_ID = "edit_budget_id";
 
     private NuevoPresupuestoViewModel viewModel;
     private Spinner spinnerClienteNuevo;
     private EditText etDescripcionServicio;
     private RecyclerView rvItemsPresupuesto;
-    private TextView tvSubtotal, tvTotal;
+    private TextView tvSubtotal, tvTotal, tvTituloFormulario;
     private Button btnAgregarItem, btnGuardarPresupuesto, btnExportarPdf, btnNuevoCliente;
     private ImageView btnVolver;
     private ProgressBar pbSaving;
@@ -50,6 +54,15 @@ public class NuevoPresupuestoFragment extends Fragment {
     private NuevoItemAdapter adapter;
     private final List<String> nombresClientes = new ArrayList<>();
     private final List<Client> clientesCache = new ArrayList<>();
+
+    // Reutiliza este mismo formulario para editar un presupuesto existente
+    public static NuevoPresupuestoFragment newInstanceForEdit(long budgetDbId) {
+        NuevoPresupuestoFragment f = new NuevoPresupuestoFragment();
+        Bundle args = new Bundle();
+        args.putLong(ARG_EDIT_BUDGET_ID, budgetDbId);
+        f.setArguments(args);
+        return f;
+    }
 
     @Nullable
     @Override
@@ -74,13 +87,25 @@ public class NuevoPresupuestoFragment extends Fragment {
             btnExportarPdf = view.findViewById(R.id.btnExportarPdf);
             btnNuevoCliente = view.findViewById(R.id.btnNuevoCliente);
             btnVolver = view.findViewById(R.id.btnVolver);
+            tvTituloFormulario = view.findViewById(R.id.tvTituloFormulario);
 
             pbSaving = new ProgressBar(requireContext());
             pbSaving.setVisibility(View.GONE);
 
-            adapter = new NuevoItemAdapter(() -> {});
+            // Cada alta/baja en la lista se sincroniza con el ViewModel
+            adapter = new NuevoItemAdapter(() -> {
+                viewModel.setItems(adapter.getItems());
+                refreshTotals();
+            });
             rvItemsPresupuesto.setLayoutManager(new LinearLayoutManager(getContext()));
             rvItemsPresupuesto.setAdapter(adapter);
+
+            long editId = getArguments() != null ? getArguments().getLong(ARG_EDIT_BUDGET_ID, 0) : 0;
+            if (editId > 0) {
+                tvTituloFormulario.setText("Editar Presupuesto");
+                btnGuardarPresupuesto.setText("Guardar cambios");
+                viewModel.loadForEdit(editId);
+            }
 
             observeViewModel();
             configurarBotones();
@@ -106,26 +131,40 @@ public class NuevoPresupuestoFragment extends Fragment {
                         android.R.layout.simple_spinner_item, new ArrayList<>(nombresClientes));
                 spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
                 spinnerClienteNuevo.setAdapter(spinnerAdapter);
+                prefillIfEditing();
             } catch (Exception e) {
                 Log.e(TAG, "clientes observe", e);
             }
         });
 
+        viewModel.getEditingBudget().observe(getViewLifecycleOwner(), b -> prefillIfEditing());
+
         viewModel.getItems().observe(getViewLifecycleOwner(), items -> {
             try {
                 if (items == null) return;
-                List<BudgetItem> current = new ArrayList<>(adapter.getItems());
-                if (current.size() != items.size()) {
-                    while (adapter.getItemCount() > 0) {
-                        adapter.notifyItemRemoved(0);
-                    }
-                    for (BudgetItem it : items) adapter.addItemSilent(it);
-                    adapter.notifyDataSetChanged();
+                // Solo se reconstruye cuando la lista viene del ViewModel (carga para editar o vista recreada)
+                if (adapter.getItems().size() != items.size()) {
+                    adapter.setItems(items);
                     refreshTotals();
                 }
             } catch (Exception e) {
                 Log.e(TAG, "items observe", e);
             }
+        });
+
+        viewModel.getStatus().observe(getViewLifecycleOwner(), state ->
+                btnGuardarPresupuesto.setEnabled(state != UiStatus.LOADING));
+
+        viewModel.getExporting().observe(getViewLifecycleOwner(), exporting -> {
+            boolean busy = Boolean.TRUE.equals(exporting);
+            btnExportarPdf.setEnabled(!busy);
+            btnExportarPdf.setText(busy ? "Exportando..." : "Exportar PDF");
+        });
+
+        viewModel.getPdfUri().observe(getViewLifecycleOwner(), uri -> {
+            if (uri == null) return;
+            PdfExporter.showExportedDialog(requireContext(), uri);
+            viewModel.consumePdfUri();
         });
 
         viewModel.getTotalText().observe(getViewLifecycleOwner(), text -> {
@@ -138,9 +177,14 @@ public class NuevoPresupuestoFragment extends Fragment {
         viewModel.getSaved().observe(getViewLifecycleOwner(), saved -> {
             if (saved != null && saved) {
                 try {
-                    Toast.makeText(getContext(), "Presupuesto guardado + cobro generado", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), viewModel.isEditing()
+                            ? "Presupuesto actualizado"
+                            : "Presupuesto guardado + cobro generado", Toast.LENGTH_SHORT).show();
                     viewModel.consumeSaved();
-                    if (getActivity() instanceof MainActivity) {
+                    if (viewModel.isEditing()) {
+                        // Vuelve a donde se abrió la edición (lista o detalle), que se recarga sola
+                        requireActivity().getSupportFragmentManager().popBackStack();
+                    } else if (getActivity() instanceof MainActivity) {
                         ((MainActivity) getActivity()).openPresupuestos();
                     } else {
                         requireActivity().getSupportFragmentManager().popBackStack();
@@ -166,6 +210,21 @@ public class NuevoPresupuestoFragment extends Fragment {
         if (viewModel != null) viewModel.loadClients();
     }
 
+    // En modo edición, selecciona el cliente y completa la descripción originales (una sola vez)
+    private void prefillIfEditing() {
+        Budget b = viewModel.getEditingBudget().getValue();
+        if (b == null || viewModel.isFormPrefilled() || clientesCache.isEmpty()) return;
+        int pos = nombresClientes.indexOf(b.getClientName());
+        if (pos >= 0) spinnerClienteNuevo.setSelection(pos);
+        etDescripcionServicio.setText(b.getDescripcionServicio());
+        viewModel.markFormPrefilled();
+    }
+
+    private String clienteSeleccionado() {
+        return spinnerClienteNuevo.getSelectedItem() != null && !clientesCache.isEmpty()
+                ? spinnerClienteNuevo.getSelectedItem().toString() : "";
+    }
+
     private void configurarBotones() {
         btnVolver.setOnClickListener(v -> {
             try {
@@ -183,7 +242,8 @@ public class NuevoPresupuestoFragment extends Fragment {
 
         btnExportarPdf.setOnClickListener(v -> {
             try {
-                Toast.makeText(getContext(), "Exportando a PDF...", Toast.LENGTH_SHORT).show();
+                viewModel.exportPdf(requireContext().getApplicationContext(), clienteSeleccionado(),
+                        etDescripcionServicio.getText().toString());
             } catch (Exception e) {
                 Log.e(TAG, "pdf", e);
             }
@@ -257,10 +317,8 @@ public class NuevoPresupuestoFragment extends Fragment {
                     }
                     String unidad = spinnerUnidadItem.getSelectedItem().toString();
 
-                    BudgetItem item = new BudgetItem(desc, cantidad, unidad, precio);
-                    adapter.addItem(item);
-                    viewModel.addItem(desc, cantidad, unidad, precio);
-                    refreshTotals();
+                    // addItem notifica al listener, que sincroniza el ViewModel
+                    adapter.addItem(new BudgetItem(desc, cantidad, unidad, precio));
                     dialog.dismiss();
                 } catch (Exception e) {
                     Log.e(TAG, "agregar item", e);
@@ -271,56 +329,12 @@ public class NuevoPresupuestoFragment extends Fragment {
         }
     }
 
+    // Crear o actualizar pasa por el ViewModel; el resultado llega por getSaved()/getErrorMessage()
     private void guardarPresupuesto() {
         try {
-            if (adapter.getItems().isEmpty()) {
-                Toast.makeText(getContext(), "Debe agregar al menos un ítem", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            String cliente = spinnerClienteNuevo.getSelectedItem() != null
-                    ? spinnerClienteNuevo.getSelectedItem().toString() : "";
-            String descripcionGral = etDescripcionServicio.getText().toString().trim();
-
-            List<BudgetItem> copia = new ArrayList<>(adapter.getItems());
-            double total = 0;
-            for (BudgetItem it : copia) total += it.getSubtotal();
-
-            String code = "#00" + (int) (Math.random() * 900 + 100);
-            com.example.presupuestariov2.data.modelos.Budget budget =
-                    new com.example.presupuestariov2.data.modelos.Budget(code, cliente, "Hoy",
-                            total, com.example.presupuestariov2.data.modelos.Budget.Status.BORRADOR,
-                            descripcionGral, copia);
-
-            btnGuardarPresupuesto.setEnabled(false);
-            com.example.presupuestariov2.utils.AppExecutors.getInstance().diskIO().execute(() -> {
-                long result = -1;
-                try {
-                    result = com.example.presupuestariov2.data.repository.DataManager.getInstance().addBudget(budget);
-                } catch (Exception e) {
-                    Log.e(TAG, "guardar fondo", e);
-                }
-                final long finalResult = result;
-                com.example.presupuestariov2.utils.AppExecutors.getInstance().mainThread().execute(() -> {
-                    try {
-                        btnGuardarPresupuesto.setEnabled(true);
-                        if (finalResult == -1) {
-                            Toast.makeText(getContext(), "No se pudo guardar (verifique cliente/código)", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        Toast.makeText(getContext(), "Presupuesto guardado + cobro generado", Toast.LENGTH_SHORT).show();
-                        if (getActivity() instanceof MainActivity) {
-                            ((MainActivity) getActivity()).openPresupuestos();
-                        } else {
-                            requireActivity().getSupportFragmentManager().popBackStack();
-                        }
-                    } catch (Exception e) {
-                        Log.e(TAG, "guardar ui", e);
-                    }
-                });
-            });
+            viewModel.save(clienteSeleccionado(), etDescripcionServicio.getText().toString().trim());
         } catch (Exception e) {
             Log.e(TAG, "guardar", e);
-            if (btnGuardarPresupuesto != null) btnGuardarPresupuesto.setEnabled(true);
         }
     }
 

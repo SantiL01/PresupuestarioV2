@@ -53,33 +53,36 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
         holder.tvDate.setText(budget.getDate());
         holder.tvAmount.setText(String.format("$%s", currencyFormat.format(budget.getTotalAmount())));
 
-        int colorRes;
-        String statusText;
-        switch (budget.getStatus()) {
-            case APROBADO:
-                colorRes = R.color.status_paid; // Reutilizamos el verde
-                statusText = "Aprobado";
-                break;
-            case RECHAZADO:
-                colorRes = R.color.status_overdue; // Reutilizamos el rojo
-                statusText = "Rechazado";
-                break;
-            case ENVIADO:
-                colorRes = R.color.primary_blue; // Azul para enviado
-                statusText = "Enviado";
-                break;
-            case BORRADOR:
-            default:
-                colorRes = R.color.text_secondary; // Gris para borrador
-                statusText = "Borrador";
-        }
-
-        holder.tvStatus.setText(statusText);
-        holder.tvStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), colorRes));
+        holder.tvStatus.setText(statusText(budget.getStatus()));
+        holder.tvStatus.setTextColor(ContextCompat.getColor(holder.itemView.getContext(),
+                statusColor(budget.getStatus())));
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) listener.onBudgetClick(budget);
         });
+    }
+
+    // Compartidos con la vista de detalle para que los estados se vean igual en toda la app
+    public static String statusText(Budget.Status status) {
+        if (status == null) return "Borrador";
+        switch (status) {
+            case APROBADO: return "Aprobado";
+            case RECHAZADO: return "Rechazado";
+            case ENVIADO: return "Enviado";
+            case BORRADOR:
+            default: return "Borrador";
+        }
+    }
+
+    public static int statusColor(Budget.Status status) {
+        if (status == null) return R.color.text_secondary;
+        switch (status) {
+            case APROBADO: return R.color.status_paid;     // Reutilizamos el verde
+            case RECHAZADO: return R.color.status_overdue; // Reutilizamos el rojo
+            case ENVIADO: return R.color.primary_blue;     // Azul para enviado
+            case BORRADOR:
+            default: return R.color.text_secondary;        // Gris para borrador
+        }
     }
 
     @Override

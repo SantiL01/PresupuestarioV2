@@ -20,6 +20,7 @@ public class PresupuestosViewModel extends BaseViewModel {
 
     private final MutableLiveData<List<Budget>> budgets = new MutableLiveData<>(new ArrayList<>());
     private final List<Budget> cache = new ArrayList<>();
+    private final MutableLiveData<String> notice = new MutableLiveData<>();
     private String query = "";
 
     public LiveData<List<Budget>> getBudgets() {
@@ -82,6 +83,36 @@ public class PresupuestosViewModel extends BaseViewModel {
             status.postValue(UiStatus.ERROR);
             errorMessage.postValue("No se pudo filtrar la lista.");
         }
+    }
+
+    public LiveData<String> getNotice() {
+        return notice;
+    }
+
+    public void consumeNotice() {
+        notice.setValue(null);
+    }
+
+    // Borra el presupuesto junto con sus ítems y su cobro, salvo que el cobro ya esté pagado
+    public void delete(Budget budget) {
+        if (budget == null || budget.getDbId() == 0) return;
+        Log.d(TAG, "delete: " + budget.getId());
+        runInBackground(() -> {
+            if (DataManager.getInstance().isBudgetPaid(budget.getDbId())) {
+                errorMessage.postValue("No se puede borrar: el cobro de este presupuesto ya está pagado.");
+                return;
+            }
+            if (!DataManager.getInstance().deleteBudget(budget.getDbId())) {
+                errorMessage.postValue("No se pudo borrar el presupuesto.");
+                return;
+            }
+            synchronized (cache) {
+                cache.remove(budget);
+            }
+            applyFilter(query);
+            notice.postValue("Presupuesto " + budget.getId() + " borrado.");
+            Log.i(TAG, "delete: ok " + budget.getId());
+        });
     }
 
     public void changeStatus(Budget budget, Budget.Status newStatus) {

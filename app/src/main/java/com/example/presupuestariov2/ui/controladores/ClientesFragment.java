@@ -57,7 +57,9 @@ public class ClientesFragment extends BaseFragment {
             rvClients.setLayoutManager(new LinearLayoutManager(getContext()));
             adapter = new ClientAdapter(new ArrayList<>(), client -> {
                 try {
-                    Toast.makeText(getContext(), "Abrir ficha de " + client.getName(), Toast.LENGTH_SHORT).show();
+                    if (getActivity() instanceof MainActivity) {
+                        ((MainActivity) getActivity()).openClientDetail(client.getDbId());
+                    }
                 } catch (Exception e) {
                     Log.e(TAG, "click cliente", e);
                 }

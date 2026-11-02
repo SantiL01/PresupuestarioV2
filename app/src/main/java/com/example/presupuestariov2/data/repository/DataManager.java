@@ -100,29 +100,7 @@ public class DataManager {
             List<Budget> out = new ArrayList<>();
             for (BudgetDao.BudgetWithItems row : rows) {
                 if (row == null || row.budget == null) continue;
-                String clientName = resolveClientName(clients, row.budget.getClientId());
-                List<BudgetItem> items = new ArrayList<>();
-                if (row.items != null) {
-                    for (BudgetItemEntity ie : row.items) {
-                        items.add(new BudgetItem(ie.getDescripcion(), ie.getCantidad(),
-                                ie.getUnidadMedida(), ie.getPrecioUnitario()));
-                    }
-                }
-                Budget b;
-                try {
-                    b = new Budget(row.budget.getCode(), clientName,
-                            FormatUtils.dateText(row.budget.getDate()), row.budget.getTotalAmount(),
-                            Budget.Status.valueOf(row.budget.getStatus()),
-                            row.budget.getDescripcionServicio(), items);
-                } catch (Exception ex) {
-                    b = new Budget(row.budget.getCode(), clientName,
-                            FormatUtils.dateText(row.budget.getDate()), row.budget.getTotalAmount(),
-                            Budget.Status.BORRADOR,
-                            row.budget.getDescripcionServicio(), items);
-                }
-                b.setDbId(row.budget.getId());
-                b.setClientId(row.budget.getClientId());
-                out.add(b);
+                out.add(toBudget(row, resolveClientName(clients, row.budget.getClientId())));
             }
             return out;
         } catch (Exception e) {
@@ -287,6 +265,118 @@ public class DataManager {
             Log.e(TAG, "updateReceivableStatus", e);
             throw e;
         }
+    }
+
+    // ===== Detalle, edición y borrado de presupuestos =====
+
+    public Budget getBudget(long budgetDbId) {
+        ensureSeeded();
+        BudgetDao.BudgetWithItems row = db.budgetDao().getBudgetWithItems(budgetDbId);
+        if (row == null || row.budget == null) return null;
+        ClientEntity client = db.clientDao().getById(row.budget.getClientId());
+        return toBudget(row, client != null ? client.getName() : "Desconocido");
+    }
+
+    public List<Budget> getBudgetsForClient(long clientDbId) {
+        List<Budget> out = new ArrayList<>();
+        for (Budget b : getBudgets()) {
+            if (b.getClientId() == clientDbId) out.add(b);
+        }
+        return out;
+    }
+
+    // Un presupuesto con su cobro PAGADO no se puede borrar ni cambiar de monto
+    public boolean isBudgetPaid(long budgetDbId) {
+        ReceivableEntity r = db.receivableDao().getByBudgetId(budgetDbId);
+        return r != null && Receivable.Status.PAGADO.name().equals(r.getStatus());
+    }
+
+    // Reemplaza cliente, descripción, ítems y total; mantiene código, fecha y estado.
+    // El cobro asociado se actualiza con el nuevo total y cliente.
+    public boolean updateBudget(Budget b) {
+        if (b == null || b.getDbId() == 0) return false;
+        long clientId = resolveClientIdByName(b.getClientName());
+        if (clientId == -1) return false;
+        try {
+            db.runInTransaction(() -> {
+                BudgetEntity be = db.budgetDao().getById(b.getDbId());
+                if (be == null) throw new IllegalStateException("Presupuesto inexistente");
+                be.setClientId(clientId);
+                be.setDescripcionServicio(b.getDescripcionServicio());
+                be.setTotalAmount(b.getTotalAmount());
+                db.budgetDao().updateBudget(be);
+
+                db.budgetDao().deleteItemsForBudget(be.getId());
+                List<BudgetItemEntity> itemEntities = new ArrayList<>();
+                for (BudgetItem it : b.getItems()) {
+                    BudgetItemEntity ie = new BudgetItemEntity();
+                    ie.setBudgetId(be.getId());
+                    ie.setDescripcion(it.getDescripcion());
+                    ie.setCantidad(it.getCantidad());
+                    ie.setUnidadMedida(it.getUnidadMedida());
+                    ie.setPrecioUnitario(it.getPrecioUnitario());
+                    itemEntities.add(ie);
+                }
+                if (!itemEntities.isEmpty()) db.budgetDao().insertItems(itemEntities);
+
+                db.receivableDao().updateForBudget(be.getId(), clientId, be.getTotalAmount());
+            });
+            Log.i(TAG, "updateBudget ok id=" + b.getDbId());
+            return true;
+        } catch (Exception e) {
+            Log.e(TAG, "updateBudget error", e);
+            return false;
+        }
+    }
+
+    public boolean deleteBudget(long budgetDbId) {
+        try {
+            int rows = db.budgetDao().deleteBudget(budgetDbId);
+            Log.i(TAG, "deleteBudget id=" + budgetDbId + " rows=" + rows);
+            return rows > 0;
+        } catch (Exception e) {
+            Log.e(TAG, "deleteBudget error", e);
+            return false;
+        }
+    }
+
+    // ===== Ficha de cliente =====
+
+    public Client getClient(long clientDbId) {
+        ensureSeeded();
+        ClientEntity e = db.clientDao().getById(clientDbId);
+        if (e == null) return null;
+        Client c = new Client(e.getName(), e.getEmail(), e.getPhone() != null ? e.getPhone() : "",
+                countBudgetsForClient(e.getId()), 0, sumTotalsForClient(e.getId()));
+        c.setDbId(e.getId());
+        return c;
+    }
+
+    public Client getClientByName(String name) {
+        long id = resolveClientIdByName(name);
+        return id != -1 ? getClient(id) : null;
+    }
+
+    private Budget toBudget(BudgetDao.BudgetWithItems row, String clientName) {
+        List<BudgetItem> items = new ArrayList<>();
+        if (row.items != null) {
+            for (BudgetItemEntity ie : row.items) {
+                items.add(new BudgetItem(ie.getDescripcion(), ie.getCantidad(),
+                        ie.getUnidadMedida(), ie.getPrecioUnitario()));
+            }
+        }
+        Budget.Status status;
+        try {
+            status = Budget.Status.valueOf(row.budget.getStatus());
+        } catch (Exception ex) {
+            status = Budget.Status.BORRADOR;
+        }
+        Budget b = new Budget(row.budget.getCode(), clientName,
+                FormatUtils.dateText(row.budget.getDate()), row.budget.getTotalAmount(),
+                status, row.budget.getDescripcionServicio(), items);
+        b.setDbId(row.budget.getId());
+        b.setClientId(row.budget.getClientId());
+        return b;
     }
 
     // ===== Usuarios / sesión =====

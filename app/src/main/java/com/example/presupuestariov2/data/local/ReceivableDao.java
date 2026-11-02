@@ -25,6 +25,9 @@ public interface ReceivableDao {
     @Query("SELECT * FROM receivables WHERE budgetId = :budgetDbId LIMIT 1")
     ReceivableEntity getByBudgetId(long budgetDbId);
 
+    @Query("UPDATE receivables SET amount = :amount, clientId = :clientId WHERE budgetId = :budgetDbId")
+    void updateForBudget(long budgetDbId, long clientId, double amount);
+
     @Query("SELECT COUNT(*) FROM receivables")
     int count();
 }

@@ -17,6 +17,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.presupuestariov2.R;
@@ -199,8 +200,24 @@ public class MainActivity extends AppCompatActivity {
     public void mostrarFormularioClientePublic() { mostrarFormularioCliente(); }
 
     private void mostrarFormularioPresupuesto() {
+        openSecondary(new NuevoPresupuestoFragment());
+    }
+
+    public void openBudgetDetail(long budgetDbId) {
+        openSecondary(PresupuestoDetalleFragment.newInstance(budgetDbId));
+    }
+
+    public void openBudgetEditor(long budgetDbId) {
+        openSecondary(NuevoPresupuestoFragment.newInstanceForEdit(budgetDbId));
+    }
+
+    public void openClientDetail(long clientDbId) {
+        openSecondary(ClienteDetalleFragment.newInstance(clientDbId));
+    }
+
+    // Pantallas que se abren encima de la pestaña actual y vuelven con "Atrás"
+    private void openSecondary(Fragment fragment) {
         try {
-            NuevoPresupuestoFragment fragment = new NuevoPresupuestoFragment();
             getSupportFragmentManager()
                     .beginTransaction()
                     .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out, android.R.anim.fade_in, android.R.anim.fade_out)
@@ -208,7 +225,7 @@ public class MainActivity extends AppCompatActivity {
                     .addToBackStack(null)
                     .commit();
         } catch (Exception e) {
-            Log.e(TAG, "mostrarFormularioPresupuesto", e);
+            Log.e(TAG, "openSecondary", e);
         }
     }
 
@@ -305,10 +322,14 @@ public class MainActivity extends AppCompatActivity {
 
     private void navigateTo(int tab) {
         try {
-            if (tab == currentTab && getSupportFragmentManager().findFragmentById(R.id.fragmentContainer) != null) {
+            FragmentManager fm = getSupportFragmentManager();
+            if (tab == currentTab && fm.getBackStackEntryCount() == 0
+                    && fm.findFragmentById(R.id.fragmentContainer) != null) {
                 highlightTab(tab);
                 return;
             }
+            // Al cambiar de pestaña se descartan las pantallas secundarias abiertas (detalle, edición, ficha)
+            fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
 
             Fragment fragment;
             switch (tab) {

@@ -19,13 +19,25 @@ public class NuevoItemAdapter extends RecyclerView.Adapter<NuevoItemAdapter.Item
 
     private List<BudgetItem> items = new ArrayList<>();
     private OnItemChangeListener listener;
+    private final boolean editable;
 
     public interface OnItemChangeListener {
         void onItemsChanged();
     }
 
     public NuevoItemAdapter(OnItemChangeListener listener) {
+        this(listener, true);
+    }
+
+    // editable = false oculta el botón de eliminar (vista de detalle, solo lectura)
+    public NuevoItemAdapter(OnItemChangeListener listener, boolean editable) {
         this.listener = listener;
+        this.editable = editable;
+    }
+
+    public void setItems(List<BudgetItem> newItems) {
+        items = new ArrayList<>(newItems);
+        notifyDataSetChanged();
     }
 
     public void addItem(BudgetItem item) {
@@ -68,12 +80,13 @@ public class NuevoItemAdapter extends RecyclerView.Adapter<NuevoItemAdapter.Item
 
         holder.tvSubtotalItem.setText(String.format(Locale.getDefault(), "$ %.2f", item.getSubtotal()));
 
+        holder.btnEliminarItem.setVisibility(editable ? View.VISIBLE : View.GONE);
         holder.btnEliminarItem.setOnClickListener(v -> {
             int pos = holder.getAdapterPosition();
             if (pos == RecyclerView.NO_POSITION) return;
             items.remove(pos);
             notifyItemRemoved(pos);
-            listener.onItemsChanged();
+            if (listener != null) listener.onItemsChanged();
         });
     }
 

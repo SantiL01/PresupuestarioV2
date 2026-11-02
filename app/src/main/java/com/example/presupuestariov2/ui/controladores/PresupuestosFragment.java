@@ -10,9 +10,11 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -55,23 +57,7 @@ public class PresupuestosFragment extends BaseFragment {
             tvError = root.findViewById(R.id.tvError);
             tvEmpty = root.findViewById(R.id.tvEmpty);
             rvBudgets.setLayoutManager(new LinearLayoutManager(getContext()));
-            adapter = new BudgetAdapter(new ArrayList<>(), budget -> {
-                try {
-                    String[] opciones = {"Borrador", "Enviado", "Aprobado", "Rechazado"};
-                    new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                            .setTitle("Cambiar estado")
-                            .setItems(opciones, (dialog, which) -> {
-                                try {
-                                    viewModel.changeStatus(budget, Budget.Status.values()[which]);
-                                } catch (Exception e) {
-                                    Log.e(TAG, "cambio estado", e);
-                                }
-                            })
-                            .show();
-                } catch (Exception e) {
-                    Log.e(TAG, "dialog estado", e);
-                }
-            });
+            adapter = new BudgetAdapter(new ArrayList<>(), this::mostrarOpciones);
             rvBudgets.setAdapter(adapter);
 
             EditText etSearch = root.findViewById(R.id.etSearchBudget);
@@ -85,6 +71,55 @@ public class PresupuestosFragment extends BaseFragment {
         } catch (Exception e) {
             Log.e(TAG, "setupViews error", e);
         }
+    }
+
+    private void mostrarOpciones(Budget budget) {
+        try {
+            String[] opciones = {"Ver detalle", "Editar", "Cambiar estado", "Borrar"};
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Presupuesto " + budget.getId())
+                    .setItems(opciones, (dialog, which) -> {
+                        MainActivity main = getActivity() instanceof MainActivity
+                                ? (MainActivity) getActivity() : null;
+                        switch (which) {
+                            case 0: if (main != null) main.openBudgetDetail(budget.getDbId()); break;
+                            case 1: if (main != null) main.openBudgetEditor(budget.getDbId()); break;
+                            case 2: mostrarCambioEstado(budget); break;
+                            case 3: confirmarBorrado(budget); break;
+                        }
+                    })
+                    .show();
+        } catch (Exception e) {
+            Log.e(TAG, "dialog opciones", e);
+        }
+    }
+
+    private void mostrarCambioEstado(Budget budget) {
+        try {
+            String[] opciones = {"Borrador", "Enviado", "Aprobado", "Rechazado"};
+            new AlertDialog.Builder(requireContext())
+                    .setTitle("Cambiar estado")
+                    .setItems(opciones, (dialog, which) -> {
+                        try {
+                            viewModel.changeStatus(budget, Budget.Status.values()[which]);
+                        } catch (Exception e) {
+                            Log.e(TAG, "cambio estado", e);
+                        }
+                    })
+                    .show();
+        } catch (Exception e) {
+            Log.e(TAG, "dialog estado", e);
+        }
+    }
+
+    private void confirmarBorrado(Budget budget) {
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Borrar presupuesto")
+                .setMessage("Se borrará el presupuesto " + budget.getId()
+                        + " de " + budget.getClientName() + " junto con su cobro. Esta acción no se puede deshacer.")
+                .setPositiveButton("Borrar", (dialog, which) -> viewModel.delete(budget))
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
     @Override
@@ -111,6 +146,13 @@ public class PresupuestosFragment extends BaseFragment {
                     tvError.setText(msg);
                     tvError.setVisibility(View.VISIBLE);
                 }
+            }
+        });
+
+        viewModel.getNotice().observe(getViewLifecycleOwner(), msg -> {
+            if (msg != null && !msg.isEmpty()) {
+                Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+                viewModel.consumeNotice();
             }
         });
 

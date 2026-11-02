@@ -47,6 +47,20 @@ public interface BudgetDao {
     @Query("SELECT * FROM budget_items WHERE budgetId = :budgetDbId")
     List<BudgetItemEntity> getItemsForBudget(long budgetDbId);
 
+    @Transaction
+    @Query("SELECT * FROM budgets WHERE id = :budgetDbId LIMIT 1")
+    BudgetWithItems getBudgetWithItems(long budgetDbId);
+
+    @Query("SELECT * FROM budgets WHERE id = :budgetDbId LIMIT 1")
+    BudgetEntity getById(long budgetDbId);
+
+    @Query("DELETE FROM budget_items WHERE budgetId = :budgetDbId")
+    void deleteItemsForBudget(long budgetDbId);
+
+    // Los ítems y el cobro asociado se borran en cascada (ForeignKey.CASCADE)
+    @Query("DELETE FROM budgets WHERE id = :budgetDbId")
+    int deleteBudget(long budgetDbId);
+
     @Query("SELECT COUNT(*) FROM budgets")
     int count();
 }
