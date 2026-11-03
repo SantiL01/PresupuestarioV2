@@ -219,8 +219,11 @@ public final class PdfExporter {
         y += 30;
         Paint totalLabel = paint(13, COLOR_TEXT, true);
         Paint totalValue = paint(15, COLOR_PRIMARY, true);
-        drawRight(c, "TOTAL", COL_PRICE_END, y, totalLabel);
-        drawRight(c, FormatUtils.money(budget.getTotalAmount()), COL_SUB_END - 6, y, totalValue);
+        // El monto va alineado a la derecha y la etiqueta justo a su izquierda, así nunca se encimen
+        String totalText = FormatUtils.money(budget.getTotalAmount());
+        float totalStart = COL_SUB_END - 6 - totalValue.measureText(totalText);
+        c.drawText(totalText, totalStart, y, totalValue);
+        drawRight(c, "TOTAL", totalStart - 12, y, totalLabel);
 
         drawFooter(c, pageNumber, subtitle);
         doc.finishPage(page);

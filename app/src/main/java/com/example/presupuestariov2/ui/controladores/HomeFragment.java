@@ -1,6 +1,10 @@
 package com.example.presupuestariov2.ui.controladores;
 
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.StyleSpan;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -34,6 +38,7 @@ public class HomeFragment extends BaseFragment {
     private HomeViewModel viewModel;
     private RecyclerView rvReceivables;
     private ReceivableAdapter adapter;
+    private TextView tvGreetingTime;
     private TextView tvTotalPorCobrar;
     private TextView tvEmptyReceivables;
     private TextView tvError;
@@ -53,10 +58,9 @@ public class HomeFragment extends BaseFragment {
     protected void setupViews(View root) {
         Log.d(TAG, "setupViews");
         try {
-            TextView tvGreetingTime = root.findViewById(R.id.tvGreetingTime);
+            tvGreetingTime = root.findViewById(R.id.tvGreetingTime);
             TextView tvSelectedMonth = root.findViewById(R.id.tvSelectedMonth);
-            int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-            tvGreetingTime.setText(FormatUtils.greetingForHour(hour));
+            renderGreeting(null);
             tvSelectedMonth.setText(FormatUtils.currentMonthTitle());
 
             View row = root.findViewById(R.id.quickActionsTop);
@@ -112,6 +116,8 @@ public class HomeFragment extends BaseFragment {
             }
         });
 
+        viewModel.getUserName().observe(getViewLifecycleOwner(), this::renderGreeting);
+
         viewModel.getTotalText().observe(getViewLifecycleOwner(), text -> {
             if (tvTotalPorCobrar != null && text != null) tvTotalPorCobrar.setText(text);
         });
@@ -144,6 +150,21 @@ public class HomeFragment extends BaseFragment {
         viewModel.load();
     }
 
+    // "Buenas noches, <nombre en negrita>" (solo el saludo si todavía no se cargó el usuario)
+    private void renderGreeting(@Nullable String userName) {
+        if (tvGreetingTime == null) return;
+        String greeting = FormatUtils.greetingForHour(Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
+        if (userName == null || userName.trim().isEmpty()) {
+            tvGreetingTime.setText(greeting);
+            return;
+        }
+        SpannableStringBuilder text = new SpannableStringBuilder(greeting + ", ");
+        int start = text.length();
+        text.append(userName.trim());
+        text.setSpan(new StyleSpan(Typeface.BOLD), start, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        tvGreetingTime.setText(text);
+    }
+
     @Override
     public void onResume() {
         super.onResume();
@@ -153,6 +174,7 @@ public class HomeFragment extends BaseFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        tvGreetingTime = null;
         rvReceivables = null;
         adapter = null;
         tvTotalPorCobrar = null;
