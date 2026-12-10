@@ -16,8 +16,10 @@ import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 
+// Adaptador del RecyclerView de cobros (capa Vista)
 public class ReceivableAdapter extends RecyclerView.Adapter<ReceivableAdapter.ReceivableViewHolder> {
 
+    // Interfaz para avisarle al Fragment qué cobro se tocó
     public interface OnReceivableClickListener {
         void onReceivableClick(Receivable receivable);
     }
@@ -31,11 +33,13 @@ public class ReceivableAdapter extends RecyclerView.Adapter<ReceivableAdapter.Re
         this.listener = listener;
     }
 
+    // Reemplaza la lista y refresca el RecyclerView
     public void updateData(List<Receivable> newItems) {
         this.items = newItems;
         notifyDataSetChanged();
     }
 
+    // Infla el layout de cada fila
     @NonNull
     @Override
     public ReceivableViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -44,6 +48,7 @@ public class ReceivableAdapter extends RecyclerView.Adapter<ReceivableAdapter.Re
         return new ReceivableViewHolder(view);
     }
 
+    // Carga los datos del cobro en la fila (monto, vencimiento, estado)
     @Override
     public void onBindViewHolder(@NonNull ReceivableViewHolder holder, int position) {
         Receivable item = items.get(position);
@@ -81,6 +86,7 @@ public class ReceivableAdapter extends RecyclerView.Adapter<ReceivableAdapter.Re
         return items.size();
     }
 
+    // ViewHolder: guarda las vistas de la fila para no buscarlas cada vez
     static class ReceivableViewHolder extends RecyclerView.ViewHolder {
         TextView tvClientName;
         TextView tvCodeAndDate;

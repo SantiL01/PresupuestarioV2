@@ -28,6 +28,7 @@ import com.example.presupuestariov2.ui.viewmodels.state.UiStatus;
 
 import java.util.ArrayList;
 
+// Pantalla de lista de presupuestos con buscador (capa Vista). Hereda de BaseFragment
 public class PresupuestosFragment extends BaseFragment {
 
     private static final String TAG = "UI_Presupuestos";
@@ -41,6 +42,7 @@ public class PresupuestosFragment extends BaseFragment {
 
     public PresupuestosFragment() {}
 
+    // Ciclo de vida: infla el layout del fragment
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -48,6 +50,7 @@ public class PresupuestosFragment extends BaseFragment {
         return inflater.inflate(R.layout.fragment_presupuestos, container, false);
     }
 
+    // Configura el RecyclerView y el buscador
     @Override
     protected void setupViews(View root) {
         Log.d(TAG, "setupViews");
@@ -73,6 +76,7 @@ public class PresupuestosFragment extends BaseFragment {
         }
     }
 
+    // Menú al tocar un presupuesto: ver, editar, cambiar estado o borrar
     private void mostrarOpciones(Budget budget) {
         try {
             String[] opciones = {"Ver detalle", "Editar", "Cambiar estado", "Borrar"};
@@ -94,6 +98,7 @@ public class PresupuestosFragment extends BaseFragment {
         }
     }
 
+    // Diálogo para cambiar el estado del presupuesto
     private void mostrarCambioEstado(Budget budget) {
         try {
             String[] opciones = {"Borrador", "Enviado", "Aprobado", "Rechazado"};
@@ -112,6 +117,7 @@ public class PresupuestosFragment extends BaseFragment {
         }
     }
 
+    // Pide confirmación antes de borrar
     private void confirmarBorrado(Budget budget) {
         new AlertDialog.Builder(requireContext())
                 .setTitle("Borrar presupuesto")
@@ -122,6 +128,7 @@ public class PresupuestosFragment extends BaseFragment {
                 .show();
     }
 
+    // Observa los LiveData del ViewModel y actualiza la lista
     @Override
     protected void observeViewModel() {
         viewModel = new ViewModelProvider(this).get(PresupuestosViewModel.class);
@@ -159,16 +166,19 @@ public class PresupuestosFragment extends BaseFragment {
         viewModel.load();
     }
 
+    // Recarga la lista (hoy no se usa: la lista se recarga en onResume)
     public void refreshList() {
         if (viewModel != null) viewModel.load();
     }
 
+    // Ciclo de vida: recarga los datos cada vez que vuelve la pantalla
     @Override
     public void onResume() {
         super.onResume();
         if (viewModel != null) viewModel.load();
     }
 
+    // Ciclo de vida: se sueltan las vistas para no perder memoria
     @Override
     public void onDestroyView() {
         super.onDestroyView();

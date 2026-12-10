@@ -16,8 +16,10 @@ import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 
+// Adaptador del RecyclerView de presupuestos (capa Vista)
 public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetViewHolder> {
 
+    // Interfaz para avisarle al Fragment qué presupuesto se tocó
     public interface OnBudgetClickListener {
         void onBudgetClick(Budget budget);
     }
@@ -31,11 +33,13 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
         this.listener = listener;
     }
 
+    // Reemplaza la lista y refresca el RecyclerView
     public void updateData(List<Budget> newItems) {
         this.items = newItems;
         notifyDataSetChanged();
     }
 
+    // Infla el layout de cada fila
     @NonNull
     @Override
     public BudgetViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -44,6 +48,7 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
         return new BudgetViewHolder(view);
     }
 
+    // Carga los datos del presupuesto en la fila
     @Override
     public void onBindViewHolder(@NonNull BudgetViewHolder holder, int position) {
         Budget budget = items.get(position);
@@ -74,6 +79,7 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
         }
     }
 
+    // Color según el estado
     public static int statusColor(Budget.Status status) {
         if (status == null) return R.color.text_secondary;
         switch (status) {
@@ -90,6 +96,7 @@ public class BudgetAdapter extends RecyclerView.Adapter<BudgetAdapter.BudgetView
         return items.size();
     }
 
+    // ViewHolder: guarda las vistas de la fila para no buscarlas cada vez
     static class BudgetViewHolder extends RecyclerView.ViewHolder {
         TextView tvBudgetTitle;
         TextView tvClientName;

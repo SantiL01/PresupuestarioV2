@@ -12,6 +12,7 @@ import com.example.presupuestariov2.ui.viewmodels.base.BaseViewModel;
 import com.example.presupuestariov2.ui.viewmodels.state.UiStatus;
 import com.example.presupuestariov2.utils.PreferencesManager;
 
+// ViewModel del login y registro (capa ViewModel)
 public class LoginViewModel extends BaseViewModel {
 
     private static final String TAG = "VM_Login";
@@ -37,12 +38,14 @@ public class LoginViewModel extends BaseViewModel {
         return TAG;
     }
 
+    // Cambia entre modo login y modo registro
     public void toggleMode() {
         Boolean current = registerMode.getValue();
         registerMode.setValue(current == null || !current);
         errorMessage.setValue(null);
     }
 
+    // Valida los datos y hace el login en un hilo secundario
     public void login(String email, String password) {
         String mail = email != null ? email.trim() : "";
         if (!isValidEmail(mail)) {
@@ -69,6 +72,7 @@ public class LoginViewModel extends BaseViewModel {
         });
     }
 
+    // Valida el formulario y registra al usuario en un hilo secundario
     public void register(String name, String email, String password, String confirm) {
         String nombre = name != null ? name.trim() : "";
         String mail = email != null ? email.trim() : "";
@@ -109,6 +113,7 @@ public class LoginViewModel extends BaseViewModel {
         });
     }
 
+    // Revisa que el email tenga un formato válido
     private boolean isValidEmail(String email) {
         return !email.isEmpty() && Patterns.EMAIL_ADDRESS.matcher(email).matches();
     }

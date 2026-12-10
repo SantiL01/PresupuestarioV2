@@ -11,6 +11,7 @@ import com.example.presupuestariov2.ui.viewmodels.base.BaseViewModel;
 import com.example.presupuestariov2.ui.viewmodels.state.UiStatus;
 import com.example.presupuestariov2.utils.PreferencesManager;
 
+// ViewModel de la pantalla "Más" (capa ViewModel)
 public class MasViewModel extends BaseViewModel {
 
     private static final String TAG = "VM_Mas";
@@ -43,6 +44,7 @@ public class MasViewModel extends BaseViewModel {
         return TAG;
     }
 
+    // Carga el usuario de la sesión y las preferencias
     public void load() {
         status.setValue(UiStatus.LOADING);
         Log.d(TAG, "load: inicio");
@@ -62,6 +64,7 @@ public class MasViewModel extends BaseViewModel {
         });
     }
 
+    // Guarda los días de vencimiento en las preferencias
     public void setDueDays(int days) {
         PreferencesManager.getInstance().setDueDays(days);
         dueDays.setValue(PreferencesManager.getInstance().getDueDays());
@@ -76,6 +79,7 @@ public class MasViewModel extends BaseViewModel {
         Log.i(TAG, "toggleDarkMode: " + enabled);
     }
 
+    // Cierra la sesión y le avisa a la vista con LiveData
     public void logout() {
         PreferencesManager.getInstance().clearSession();
         loggedOut.setValue(true);

@@ -14,6 +14,7 @@ import com.example.presupuestariov2.data.modelos.ActivityItem;
 
 import java.util.List;
 
+// Adaptador del RecyclerView de actividad reciente (capa Vista)
 public class ActivityAdapter extends RecyclerView.Adapter<ActivityAdapter.ActivityViewHolder> {
 
     private final List<ActivityItem> items;
@@ -22,6 +23,7 @@ public class ActivityAdapter extends RecyclerView.Adapter<ActivityAdapter.Activi
         this.items = items;
     }
 
+    // Infla el layout de cada fila
     @NonNull
     @Override
     public ActivityViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -30,6 +32,7 @@ public class ActivityAdapter extends RecyclerView.Adapter<ActivityAdapter.Activi
         return new ActivityViewHolder(view);
     }
 
+    // Carga los datos del ítem en la fila según la posición
     @Override
     public void onBindViewHolder(@NonNull ActivityViewHolder holder, int position) {
         ActivityItem item = items.get(position);
@@ -59,6 +62,7 @@ public class ActivityAdapter extends RecyclerView.Adapter<ActivityAdapter.Activi
         return items.size();
     }
 
+    // ViewHolder: guarda las vistas de la fila para no buscarlas cada vez
     static class ActivityViewHolder extends RecyclerView.ViewHolder {
         ImageView ivIcon;
         TextView tvDescription;

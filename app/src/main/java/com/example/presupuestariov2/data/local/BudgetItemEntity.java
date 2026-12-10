@@ -6,6 +6,7 @@ import androidx.room.ForeignKey;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+// Entidad de Room para los ítems de cada presupuesto (clave foránea a budgets)
 @Entity(tableName = "budget_items",
         foreignKeys = @ForeignKey(entity = BudgetEntity.class,
                 parentColumns = "id", childColumns = "budgetId",

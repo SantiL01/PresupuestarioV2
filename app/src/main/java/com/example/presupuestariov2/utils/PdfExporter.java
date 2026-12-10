@@ -80,6 +80,7 @@ public final class PdfExporter {
         }
     }
 
+    // Texto de la carpeta donde se guardó el PDF según la versión de Android
     public static String locationLabel() {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
                 ? "Descargas/" + FOLDER
@@ -98,6 +99,7 @@ public final class PdfExporter {
                 .show();
     }
 
+    // Abre el PDF con una app del teléfono (Intent)
     public static void open(Context context, Uri uri) {
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setDataAndType(uri, "application/pdf");
@@ -109,6 +111,7 @@ public final class PdfExporter {
         }
     }
 
+    // Comparte el PDF con otra app (Intent de compartir)
     public static void share(Context context, Uri uri) {
         Intent intent = new Intent(Intent.ACTION_SEND);
         intent.setType("application/pdf");
@@ -119,6 +122,7 @@ public final class PdfExporter {
 
     // ===== Dibujo =====
 
+    // Dibuja todo el presupuesto en el Canvas de la página
     private static void draw(PdfDocument doc, Budget budget, Client client, String issuerName) {
         Paint title = paint(20, COLOR_TEXT, true);
         Paint subtitle = paint(11, COLOR_MUTED, false);
@@ -229,6 +233,7 @@ public final class PdfExporter {
         doc.finishPage(page);
     }
 
+    // Dibuja el encabezado de la tabla de ítems
     private static float drawTableHeader(Canvas c, float y, Paint label, Paint fill) {
         fill.setColor(COLOR_LINE);
         c.drawRect(MARGIN, y, COL_SUB_END, y + 22, fill);
@@ -241,6 +246,7 @@ public final class PdfExporter {
         return y + 22;
     }
 
+    // Dibuja el pie de página con el número de página
     private static void drawFooter(Canvas c, int pageNumber, Paint paint) {
         String generated = "Generado el " + new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(new Date());
         c.drawText(generated, MARGIN, PAGE_H - 30, paint);
@@ -312,6 +318,7 @@ public final class PdfExporter {
 
     // ===== Guardado =====
 
+    // Guarda el archivo en Descargas según la versión de Android
     private static Uri save(Context context, PdfDocument doc, String fileName) throws IOException {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             // Android 10+: carpeta pública Descargas, sin pedir permisos

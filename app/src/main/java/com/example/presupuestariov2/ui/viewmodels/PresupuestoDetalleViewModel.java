@@ -16,6 +16,7 @@ import com.example.presupuestariov2.ui.viewmodels.state.UiStatus;
 import com.example.presupuestariov2.utils.PdfExporter;
 import com.example.presupuestariov2.utils.PreferencesManager;
 
+// ViewModel del detalle de presupuesto (capa ViewModel)
 public class PresupuestoDetalleViewModel extends BaseViewModel {
 
     private static final String TAG = "VM_PresupuestoDetalle";
@@ -46,6 +47,7 @@ public class PresupuestoDetalleViewModel extends BaseViewModel {
         return TAG;
     }
 
+    // Carga el presupuesto y si está pagado, en un hilo secundario
     public void load(long budgetDbId) {
         status.setValue(UiStatus.LOADING);
         Log.d(TAG, "load: inicio id=" + budgetDbId);
@@ -85,6 +87,7 @@ public class PresupuestoDetalleViewModel extends BaseViewModel {
         });
     }
 
+    // Limpia el evento del PDF para que no se repita
     public void consumePdfUri() {
         pdfUri.setValue(null);
     }

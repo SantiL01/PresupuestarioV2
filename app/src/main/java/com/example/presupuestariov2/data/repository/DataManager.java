@@ -24,6 +24,7 @@ import com.example.presupuestariov2.utils.PreferencesManager;
 import java.util.ArrayList;
 import java.util.List;
 
+// Repositorio (capa Modelo): único punto de acceso a los datos de Room. Es singleton
 public class DataManager {
 
     private static final String TAG = "Repo_DataManager";
@@ -35,6 +36,7 @@ public class DataManager {
 
     private DataManager() {}
 
+    // Singleton: siempre se usa la misma instancia
     public static DataManager getInstance() {
         if (instance == null) {
             synchronized (DataManager.class) {
@@ -46,6 +48,7 @@ public class DataManager {
         return instance;
     }
 
+    // Se inicializa la base con el Context de la aplicación
     public synchronized void init(Context context) {
         if (initialized) return;
         try {
@@ -71,6 +74,7 @@ public class DataManager {
         }
     }
 
+    // Clientes con su cantidad de presupuestos y total (se llama desde un hilo secundario)
     public List<Client> getClients() {
         ensureSeeded();
         try {
@@ -92,6 +96,7 @@ public class DataManager {
         }
     }
 
+    // Todos los presupuestos con sus ítems, pasados al modelo Budget
     public List<Budget> getBudgets() {
         ensureSeeded();
         try {
@@ -109,6 +114,7 @@ public class DataManager {
         }
     }
 
+    // Todos los cobros, pasados al modelo Receivable
     public List<Receivable> getReceivables() {
         ensureSeeded();
         try {
@@ -137,6 +143,7 @@ public class DataManager {
         }
     }
 
+    // Guarda un cliente nuevo y devuelve su id
     public long addClient(Client c) {
         if (c == null) return -1;
         ClientEntity e = new ClientEntity();
@@ -155,6 +162,7 @@ public class DataManager {
         }
     }
 
+    // Guarda un presupuesto con sus ítems y devuelve su id
     public long addBudget(Budget b) {
         if (b == null) return -1;
         long clientId = resolveClientIdByName(b.getClientName());
@@ -211,6 +219,7 @@ public class DataManager {
         return budgetDbId;
     }
 
+    // Guarda un cobro nuevo
     public long addReceivable(Receivable r) {
         if (r == null) return -1;
         long clientId = resolveClientIdByName(r.getClientName());
@@ -245,6 +254,7 @@ public class DataManager {
         }
     }
 
+    // Cambia el estado de un presupuesto en la base
     public void updateBudgetStatus(Budget b) {
         if (b == null || b.getDbId() == 0) return;
         try {
@@ -256,6 +266,7 @@ public class DataManager {
         }
     }
 
+    // Cambia el estado de un cobro en la base
     public void updateReceivableStatus(Receivable r) {
         if (r == null || r.getDbId() == 0) return;
         try {
@@ -269,6 +280,7 @@ public class DataManager {
 
     // ===== Detalle, edición y borrado de presupuestos =====
 
+    // Busca un presupuesto por id (para la pantalla de detalle)
     public Budget getBudget(long budgetDbId) {
         ensureSeeded();
         BudgetDao.BudgetWithItems row = db.budgetDao().getBudgetWithItems(budgetDbId);
@@ -277,6 +289,7 @@ public class DataManager {
         return toBudget(row, client != null ? client.getName() : "Desconocido");
     }
 
+    // Presupuestos de un cliente (para su ficha)
     public List<Budget> getBudgetsForClient(long clientDbId) {
         List<Budget> out = new ArrayList<>();
         for (Budget b : getBudgets()) {
@@ -329,6 +342,7 @@ public class DataManager {
         }
     }
 
+    // Borra un presupuesto y devuelve true si se borró
     public boolean deleteBudget(long budgetDbId) {
         try {
             int rows = db.budgetDao().deleteBudget(budgetDbId);
@@ -342,6 +356,7 @@ public class DataManager {
 
     // ===== Ficha de cliente =====
 
+    // Busca un cliente por id
     public Client getClient(long clientDbId) {
         ensureSeeded();
         ClientEntity e = db.clientDao().getById(clientDbId);
@@ -352,11 +367,13 @@ public class DataManager {
         return c;
     }
 
+    // Busca un cliente por nombre
     public Client getClientByName(String name) {
         long id = resolveClientIdByName(name);
         return id != -1 ? getClient(id) : null;
     }
 
+    // Convierte la fila de Room al modelo Budget que usa la vista
     private Budget toBudget(BudgetDao.BudgetWithItems row, String clientName) {
         List<BudgetItem> items = new ArrayList<>();
         if (row.items != null) {
@@ -381,11 +398,13 @@ public class DataManager {
 
     // ===== Usuarios / sesión =====
 
+    // Verifica si el email ya está registrado
     public boolean emailExists(String email) {
         if (email == null) return false;
         return db.userDao().getByEmail(email.trim()) != null;
     }
 
+    // Registra un usuario guardando la contraseña hasheada (HashUtils)
     public long registerUser(String name, String email, String password) {
         if (name == null || email == null || password == null) return -1;
         UserEntity e = new UserEntity();
@@ -416,18 +435,21 @@ public class DataManager {
         return toUser(e);
     }
 
+    // Busca el usuario por id (el de la sesión)
     public User getUserById(long id) {
         if (id <= 0) return null;
         UserEntity e = db.userDao().getById(id);
         return e != null ? toUser(e) : null;
     }
 
+    // Convierte la entidad de Room al modelo User
     private User toUser(UserEntity e) {
         User u = new User(e.getName(), e.getEmail());
         u.setDbId(e.getId());
         return u;
     }
 
+    // Obtiene el id del cliente a partir del nombre
     private long resolveClientIdByName(String name) {
         if (name == null) return -1;
         try {
@@ -439,6 +461,7 @@ public class DataManager {
         }
     }
 
+    // Obtiene el nombre del cliente a partir del id
     private String resolveClientName(List<ClientEntity> clients, long clientId) {
         try {
             for (ClientEntity c : clients) {
@@ -450,6 +473,7 @@ public class DataManager {
         return "Desconocido";
     }
 
+    // Cuenta los presupuestos de un cliente
     private int countBudgetsForClient(long clientId) {
         int count = 0;
         try {
@@ -462,6 +486,7 @@ public class DataManager {
         return count;
     }
 
+    // Suma los totales de los presupuestos de un cliente
     private double sumTotalsForClient(long clientId) {
         double total = 0;
         try {
@@ -474,6 +499,7 @@ public class DataManager {
         return total;
     }
 
+    // Carga datos de ejemplo si la base está vacía
     private void seedIfEmpty() {
         try {
             ClientDao clientDao = db.clientDao();

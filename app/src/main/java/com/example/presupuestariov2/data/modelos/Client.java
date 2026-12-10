@@ -1,5 +1,6 @@
 package com.example.presupuestariov2.data.modelos;
 
+// Modelo de cliente (capa Modelo)
 public class Client {
 
     private long dbId;
@@ -35,6 +36,7 @@ public class Client {
     public int getInvoicesCount() { return invoicesCount; }
     public double getTotalBilled() { return totalBilled; }
 
+    // Iniciales del nombre para el avatar de la lista
     public String getInitials() {
         if (name.isEmpty()) return "";
         String[] parts = name.trim().split("\\s+");
@@ -48,6 +50,7 @@ public class Client {
         return sb.toString();
     }
 
+    // Devuelve el nombre, así el Spinner de clientes muestra el nombre
     @Override
     public String toString() {
         return name;

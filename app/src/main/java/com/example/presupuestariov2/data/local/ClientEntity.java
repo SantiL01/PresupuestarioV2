@@ -5,6 +5,7 @@ import androidx.room.Entity;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+// Entidad de Room (capa Modelo): cada fila es un cliente
 @Entity(tableName = "clients",
         indices = {@Index(value = "email", unique = true)})
 public class ClientEntity {

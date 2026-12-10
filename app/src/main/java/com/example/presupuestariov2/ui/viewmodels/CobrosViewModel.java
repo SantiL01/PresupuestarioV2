@@ -13,6 +13,7 @@ import com.example.presupuestariov2.ui.viewmodels.state.UiStatus;
 import java.util.ArrayList;
 import java.util.List;
 
+// ViewModel de la pantalla de cobros (capa ViewModel)
 public class CobrosViewModel extends BaseViewModel {
 
     private static final String TAG = "VM_Cobros";
@@ -28,6 +29,7 @@ public class CobrosViewModel extends BaseViewModel {
         return TAG;
     }
 
+    // Carga los cobros en un hilo secundario y los publica con postValue
     public void load() {
         status.setValue(UiStatus.LOADING);
         Log.d(TAG, "load: inicio");
@@ -45,6 +47,7 @@ public class CobrosViewModel extends BaseViewModel {
         });
     }
 
+    // Cambia el estado de un cobro y recarga la lista
     public void changeStatus(Receivable item, Receivable.Status newStatus) {
         if (item == null || newStatus == null) return;
         Log.d(TAG, "changeStatus: " + item.getCode() + " -> " + newStatus);

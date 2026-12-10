@@ -1,5 +1,6 @@
 package com.example.presupuestariov2.data.modelos;
 
+// Modelo de un ítem del presupuesto (capa Modelo)
 public class BudgetItem {
     private String descripcion;
     private double cantidad;
@@ -25,6 +26,7 @@ public class BudgetItem {
     public double getPrecioUnitario() { return precioUnitario; }
     public void setPrecioUnitario(double precioUnitario) { this.precioUnitario = precioUnitario; }
 
+    // Subtotal del ítem: cantidad por precio unitario
     public double getSubtotal() {
         return cantidad * precioUnitario;
     }

@@ -24,6 +24,7 @@ import com.example.presupuestariov2.ui.viewmodels.state.UiStatus;
 
 import java.util.ArrayList;
 
+// Pantalla de cobros (capa Vista). Hereda de BaseFragment
 public class CobrosFragment extends BaseFragment {
 
     private static final String TAG = "UI_Cobros";
@@ -37,12 +38,14 @@ public class CobrosFragment extends BaseFragment {
 
     public CobrosFragment() {}
 
+    // Ciclo de vida: el fragment se une a la Activity (solo log)
     @Override
     public void onAttach(@NonNull Context context) {
         super.onAttach(context);
         Log.d(TAG, "onAttach");
     }
 
+    // Ciclo de vida: infla el layout del fragment
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -51,6 +54,7 @@ public class CobrosFragment extends BaseFragment {
         return inflater.inflate(R.layout.fragment_cobros, container, false);
     }
 
+    // Configura el RecyclerView de cobros
     @Override
     protected void setupViews(View root) {
         Log.d(TAG, "setupViews");
@@ -83,6 +87,7 @@ public class CobrosFragment extends BaseFragment {
         }
     }
 
+    // Observa los LiveData del ViewModel y actualiza la lista
     @Override
     protected void observeViewModel() {
         viewModel = new ViewModelProvider(this).get(CobrosViewModel.class);
@@ -115,6 +120,7 @@ public class CobrosFragment extends BaseFragment {
         viewModel.load();
     }
 
+    // Ciclo de vida: recarga los datos cada vez que vuelve la pantalla
     @Override
     public void onResume() {
         super.onResume();
@@ -122,6 +128,7 @@ public class CobrosFragment extends BaseFragment {
         if (viewModel != null) viewModel.load();
     }
 
+    // Ciclo de vida: se sueltan las vistas para no perder memoria
     @Override
     public void onDestroyView() {
         super.onDestroyView();

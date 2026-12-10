@@ -37,6 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+// Pantalla para crear o editar un presupuesto (capa Vista)
 public class NuevoPresupuestoFragment extends Fragment {
 
     private static final String TAG = "UI_NuevoPresupuesto";
@@ -64,12 +65,14 @@ public class NuevoPresupuestoFragment extends Fragment {
         return f;
     }
 
+    // Ciclo de vida: infla el layout del fragment
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         return inflater.inflate(R.layout.fragment_nuevo_presupuesto, container, false);
     }
 
+    // Ciclo de vida: con la vista creada se configuran la lista, los botones y el ViewModel
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -115,6 +118,7 @@ public class NuevoPresupuestoFragment extends Fragment {
         }
     }
 
+    // Observa los LiveData: clientes, ítems, total, guardado y PDF
     private void observeViewModel() {
         viewModel.getClients().observe(getViewLifecycleOwner(), data -> {
             try {
@@ -206,6 +210,7 @@ public class NuevoPresupuestoFragment extends Fragment {
         });
     }
 
+    // Vuelve a cargar los clientes del Spinner (ej: después de crear uno)
     public void recargarClientes() {
         if (viewModel != null) viewModel.loadClients();
     }
@@ -220,11 +225,13 @@ public class NuevoPresupuestoFragment extends Fragment {
         viewModel.markFormPrefilled();
     }
 
+    // Nombre del cliente elegido en el Spinner
     private String clienteSeleccionado() {
         return spinnerClienteNuevo.getSelectedItem() != null && !clientesCache.isEmpty()
                 ? spinnerClienteNuevo.getSelectedItem().toString() : "";
     }
 
+    // Asigna los clicks: volver, nuevo cliente, PDF, agregar ítem y guardar
     private void configurarBotones() {
         btnVolver.setOnClickListener(v -> {
             try {
@@ -253,6 +260,7 @@ public class NuevoPresupuestoFragment extends Fragment {
         btnGuardarPresupuesto.setOnClickListener(v -> guardarPresupuesto());
     }
 
+    // Diálogo para cargar un ítem nuevo
     private void mostrarDialogoAgregarItem() {
         try {
             AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
@@ -338,6 +346,7 @@ public class NuevoPresupuestoFragment extends Fragment {
         }
     }
 
+    // Actualiza el total que se muestra en pantalla
     private void refreshTotals() {
         try {
             double total = adapter.calcularTotal();

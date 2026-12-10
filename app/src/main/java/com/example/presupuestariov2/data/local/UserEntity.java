@@ -5,6 +5,7 @@ import androidx.room.Entity;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+// Entidad de Room para usuarios: guarda el hash y el salt, nunca la contraseña real
 @Entity(tableName = "users",
         indices = {@Index(value = "email", unique = true)})
 public class UserEntity {

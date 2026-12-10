@@ -18,6 +18,7 @@ import com.example.presupuestariov2.ui.viewmodels.LoginViewModel;
 import com.example.presupuestariov2.ui.viewmodels.state.UiStatus;
 import com.example.presupuestariov2.utils.PreferencesManager;
 
+// Pantalla de login y registro (capa Vista). Es la primera que se abre
 public class LoginActivity extends AppCompatActivity {
 
     private static final String TAG = "UI_Login";
@@ -29,6 +30,7 @@ public class LoginActivity extends AppCompatActivity {
     private Button btnLogin;
     private ProgressBar pbLoading;
 
+    // Ciclo de vida: arma la pantalla y obtiene el ViewModel con ViewModelProvider
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         try {
@@ -56,6 +58,7 @@ public class LoginActivity extends AppCompatActivity {
         tvToggleMode.setOnClickListener(v -> viewModel.toggleMode());
     }
 
+    // Enlaza las vistas con findViewById
     private void bindViews() {
         etName = findViewById(R.id.etLoginName);
         etEmail = findViewById(R.id.etLoginEmail);
@@ -69,6 +72,7 @@ public class LoginActivity extends AppCompatActivity {
         pbLoading = findViewById(R.id.pbLoading);
     }
 
+    // Observa los LiveData: modo registro, errores y login exitoso
     private void observeViewModel() {
         viewModel.getRegisterMode().observe(this, register -> {
             boolean r = register != null && register;
@@ -98,6 +102,7 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
+    // Según el modo llama a login o a register del ViewModel
     private void submit() {
         String email = etEmail.getText().toString();
         String password = etPassword.getText().toString();
@@ -110,6 +115,7 @@ public class LoginActivity extends AppCompatActivity {
         }
     }
 
+    // Abre MainActivity y cierra el login con finish()
     private void openMain() {
         startActivity(new Intent(this, MainActivity.class));
         finish();

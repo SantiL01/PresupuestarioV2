@@ -16,12 +16,14 @@ public final class HashUtils {
 
     private HashUtils() {}
 
+    // Genera un salt aleatorio para cada usuario
     public static String newSalt() {
         byte[] salt = new byte[16];
         new SecureRandom().nextBytes(salt);
         return Base64.encodeToString(salt, Base64.NO_WRAP);
     }
 
+    // Calcula el hash de la contraseña con su salt
     public static String hash(String password, String salt) {
         try {
             PBEKeySpec spec = new PBEKeySpec(password.toCharArray(),
@@ -35,6 +37,7 @@ public final class HashUtils {
         }
     }
 
+    // Compara la contraseña ingresada con el hash guardado
     public static boolean matches(String password, String salt, String expectedHash) {
         if (password == null || salt == null || expectedHash == null) return false;
         return MessageDigest.isEqual(hash(password, salt).getBytes(), expectedHash.getBytes());

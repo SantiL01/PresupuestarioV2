@@ -15,12 +15,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+// Adaptador de los ítems del presupuesto: se usa al crear, editar y ver detalle (capa Vista)
 public class NuevoItemAdapter extends RecyclerView.Adapter<NuevoItemAdapter.ItemViewHolder> {
 
     private List<BudgetItem> items = new ArrayList<>();
     private OnItemChangeListener listener;
     private final boolean editable;
 
+    // Avisa al Fragment cuando cambia la lista de ítems
     public interface OnItemChangeListener {
         void onItemsChanged();
     }
@@ -35,17 +37,20 @@ public class NuevoItemAdapter extends RecyclerView.Adapter<NuevoItemAdapter.Item
         this.editable = editable;
     }
 
+    // Reemplaza todos los ítems
     public void setItems(List<BudgetItem> newItems) {
         items = new ArrayList<>(newItems);
         notifyDataSetChanged();
     }
 
+    // Agrega un ítem y avisa al listener
     public void addItem(BudgetItem item) {
         items.add(item);
         notifyItemInserted(items.size() - 1);
         if (listener != null) listener.onItemsChanged();
     }
 
+    // Agrega un ítem sin avisar al listener
     public void addItemSilent(BudgetItem item) {
         items.add(item);
     }
@@ -54,6 +59,7 @@ public class NuevoItemAdapter extends RecyclerView.Adapter<NuevoItemAdapter.Item
         return items;
     }
 
+    // Suma los subtotales de todos los ítems
     public double calcularTotal() {
         double total = 0;
         for (BudgetItem item : items) {
@@ -62,6 +68,7 @@ public class NuevoItemAdapter extends RecyclerView.Adapter<NuevoItemAdapter.Item
         return total;
     }
 
+    // Infla el layout de cada fila
     @NonNull
     @Override
     public ItemViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -69,6 +76,7 @@ public class NuevoItemAdapter extends RecyclerView.Adapter<NuevoItemAdapter.Item
         return new ItemViewHolder(view);
     }
 
+    // Carga los datos del ítem en la fila
     @Override
     public void onBindViewHolder(@NonNull ItemViewHolder holder, int position) {
         BudgetItem item = items.get(position);
@@ -95,6 +103,7 @@ public class NuevoItemAdapter extends RecyclerView.Adapter<NuevoItemAdapter.Item
         return items.size();
     }
 
+    // ViewHolder: guarda las vistas de la fila para no buscarlas cada vez
     static class ItemViewHolder extends RecyclerView.ViewHolder {
         TextView tvDescItem, tvDetalleItem, tvSubtotalItem;
         ImageView btnEliminarItem;

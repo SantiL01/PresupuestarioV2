@@ -16,6 +16,7 @@ import com.example.presupuestariov2.utils.PreferencesManager;
 import java.util.ArrayList;
 import java.util.List;
 
+// ViewModel de la pantalla de inicio (capa ViewModel)
 public class HomeViewModel extends BaseViewModel {
 
     private static final String TAG = "VM_Home";
@@ -41,6 +42,7 @@ public class HomeViewModel extends BaseViewModel {
         return TAG;
     }
 
+    // Carga cobros pendientes, total y nombre del usuario en un hilo secundario
     public void load() {
         status.setValue(UiStatus.LOADING);
         Log.d(TAG, "load: inicio");

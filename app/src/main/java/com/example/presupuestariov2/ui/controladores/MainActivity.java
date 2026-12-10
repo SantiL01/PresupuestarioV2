@@ -32,6 +32,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import java.util.ArrayList;
 import java.util.List;
 
+// Activity principal: tiene la barra de navegación y cambia los fragments (capa Vista)
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "UI_Main";
@@ -51,6 +52,7 @@ public class MainActivity extends AppCompatActivity {
     private AlertDialog activeDialog;
     private SharedViewModel sharedViewModel;
 
+    // Ciclo de vida: arma la pantalla, la navegación y el SharedViewModel
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // Antes de super.onCreate: los fragments restaurados ya encuentran la base lista
@@ -104,12 +106,14 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // Guarda la pestaña actual para no perderla si se recrea la Activity
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(KEY_CURRENT_TAB, currentTab);
     }
 
+    // Ciclo de vida: cierra el diálogo abierto para que no quede colgado
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -122,6 +126,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // Enlaza los íconos y textos de la barra inferior
     private void bindBottomNavViews() {
         ivNavInicio = findViewById(R.id.ivNavInicio);
         ivNavPresupuestos = findViewById(R.id.ivNavPresupuestos);
@@ -136,6 +141,7 @@ public class MainActivity extends AppCompatActivity {
         tvNavMas = findViewById(R.id.tvNavMas);
     }
 
+    // Asigna el click de cada pestaña
     private void setupBottomNav() {
         findViewById(R.id.navInicio).setOnClickListener(v -> navigateTo(TAB_INICIO));
         findViewById(R.id.navPresupuestos).setOnClickListener(v -> navigateTo(TAB_PRESUPUESTOS));
@@ -147,6 +153,7 @@ public class MainActivity extends AppCompatActivity {
         fab.setOnClickListener(v -> mostrarMenuCreacion());
     }
 
+    // Menú del botón "+": nuevo cliente, presupuesto o cobro
     private void mostrarMenuCreacion() {
         try {
             String[] opciones = {"Nuevo Presupuesto", "Nuevo Cliente", "Registrar Cobro"};
@@ -170,6 +177,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // Diálogo para crear un cliente nuevo
     private void mostrarFormularioCliente() {
         try {
             View view = getLayoutInflater().inflate(R.layout.dialog_nuevo_cliente, null);
@@ -199,18 +207,22 @@ public class MainActivity extends AppCompatActivity {
 
     public void mostrarFormularioClientePublic() { mostrarFormularioCliente(); }
 
+    // Abre la pantalla para crear un presupuesto
     private void mostrarFormularioPresupuesto() {
         openSecondary(new NuevoPresupuestoFragment());
     }
 
+    // Abre el detalle de un presupuesto
     public void openBudgetDetail(long budgetDbId) {
         openSecondary(PresupuestoDetalleFragment.newInstance(budgetDbId));
     }
 
+    // Abre el formulario de presupuesto en modo edición
     public void openBudgetEditor(long budgetDbId) {
         openSecondary(NuevoPresupuestoFragment.newInstanceForEdit(budgetDbId));
     }
 
+    // Abre la ficha de un cliente
     public void openClientDetail(long clientDbId) {
         openSecondary(ClienteDetalleFragment.newInstance(clientDbId));
     }
@@ -229,6 +241,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // Diálogo para registrar un cobro nuevo
     private void mostrarFormularioCobro() {
         try {
             View view = getLayoutInflater().inflate(R.layout.dialog_nuevo_cobro, null);
@@ -301,6 +314,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // Recarga la pestaña que se está mostrando
     private void refreshCurrent() {
         try {
             Fragment currentFragment = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
@@ -320,6 +334,7 @@ public class MainActivity extends AppCompatActivity {
     public void openPresupuestos() { navigateTo(TAB_PRESUPUESTOS); }
     public void openCobros() { navigateTo(TAB_COBROS); }
 
+    // Cambia de pestaña reemplazando el fragment
     private void navigateTo(int tab) {
         try {
             FragmentManager fm = getSupportFragmentManager();
@@ -354,6 +369,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // Pinta de color la pestaña seleccionada
     private void highlightTab(int tab) {
         try {
             int blue = ContextCompat.getColor(this, R.color.primary_blue);

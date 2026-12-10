@@ -26,6 +26,7 @@ import com.example.presupuestariov2.ui.viewmodels.state.UiStatus;
 import com.example.presupuestariov2.utils.FormatUtils;
 import com.example.presupuestariov2.utils.PdfExporter;
 
+// Pantalla de detalle de un presupuesto (capa Vista). Hereda de BaseFragment
 public class PresupuestoDetalleFragment extends BaseFragment {
 
     private static final String TAG = "UI_PresupuestoDetalle";
@@ -43,6 +44,7 @@ public class PresupuestoDetalleFragment extends BaseFragment {
 
     public PresupuestoDetalleFragment() {}
 
+    // Crea el fragment pasándole el id del presupuesto en un Bundle
     public static PresupuestoDetalleFragment newInstance(long budgetDbId) {
         PresupuestoDetalleFragment f = new PresupuestoDetalleFragment();
         Bundle args = new Bundle();
@@ -51,6 +53,7 @@ public class PresupuestoDetalleFragment extends BaseFragment {
         return f;
     }
 
+    // Ciclo de vida: infla el layout del fragment
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -58,6 +61,7 @@ public class PresupuestoDetalleFragment extends BaseFragment {
         return inflater.inflate(R.layout.fragment_presupuesto_detalle, container, false);
     }
 
+    // Enlaza las vistas y los botones (editar, PDF)
     @Override
     protected void setupViews(View root) {
         Log.d(TAG, "setupViews");
@@ -105,6 +109,7 @@ public class PresupuestoDetalleFragment extends BaseFragment {
         }
     }
 
+    // Observa los LiveData del ViewModel y muestra el presupuesto
     @Override
     protected void observeViewModel() {
         viewModel = new ViewModelProvider(this).get(PresupuestoDetalleViewModel.class);
@@ -159,6 +164,7 @@ public class PresupuestoDetalleFragment extends BaseFragment {
         if (viewModel != null) viewModel.load(budgetDbId);
     }
 
+    // Ciclo de vida: se sueltan las vistas para no perder memoria
     @Override
     public void onDestroyView() {
         super.onDestroyView();

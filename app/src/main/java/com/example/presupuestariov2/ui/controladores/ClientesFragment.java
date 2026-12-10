@@ -26,6 +26,7 @@ import com.example.presupuestariov2.ui.viewmodels.state.UiStatus;
 
 import java.util.ArrayList;
 
+// Pantalla de lista de clientes con buscador (capa Vista). Hereda de BaseFragment
 public class ClientesFragment extends BaseFragment {
 
     private static final String TAG = "UI_Clientes";
@@ -39,6 +40,7 @@ public class ClientesFragment extends BaseFragment {
 
     public ClientesFragment() {}
 
+    // Ciclo de vida: infla el layout del fragment
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -46,6 +48,7 @@ public class ClientesFragment extends BaseFragment {
         return inflater.inflate(R.layout.fragment_clientes, container, false);
     }
 
+    // Configura el RecyclerView y el buscador (TextWatcher)
     @Override
     protected void setupViews(View root) {
         Log.d(TAG, "setupViews");
@@ -79,6 +82,7 @@ public class ClientesFragment extends BaseFragment {
         }
     }
 
+    // Observa los LiveData del ViewModel y actualiza la lista
     @Override
     protected void observeViewModel() {
         viewModel = new ViewModelProvider(this).get(ClientesViewModel.class);
@@ -109,16 +113,19 @@ public class ClientesFragment extends BaseFragment {
         viewModel.load();
     }
 
+    // Recarga la lista (la llama MainActivity al crear un cliente)
     public void refreshList() {
         if (viewModel != null) viewModel.load();
     }
 
+    // Ciclo de vida: recarga los datos cada vez que vuelve la pantalla
     @Override
     public void onResume() {
         super.onResume();
         if (viewModel != null) viewModel.load();
     }
 
+    // Ciclo de vida: se sueltan las vistas para no perder memoria
     @Override
     public void onDestroyView() {
         super.onDestroyView();

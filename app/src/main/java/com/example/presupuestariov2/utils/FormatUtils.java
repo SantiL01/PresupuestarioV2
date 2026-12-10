@@ -5,10 +5,12 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
+// Métodos estáticos para dar formato a saludos, fechas y montos
 public final class FormatUtils {
 
     private FormatUtils() {}
 
+    // Saludo según la hora del día
     public static String greetingForHour(int hour) {
         if (hour < 12) return "Buenos días";
         if (hour < 20) return "Buenas tardes";
@@ -22,6 +24,7 @@ public final class FormatUtils {
         return mes.substring(0, 1).toUpperCase(new Locale("es", "ES")) + mes.substring(1);
     }
 
+    // Formatea un número como monto en pesos
     public static String money(double value) {
         return String.format(Locale.getDefault(), "$ %.2f", value);
     }
@@ -30,6 +33,7 @@ public final class FormatUtils {
         return String.format(Locale.getDefault(), "$ %.2f pendiente (%d)", total, count);
     }
 
+    // Pasa milisegundos a una fecha en texto
     public static String dateText(long millis) {
         try {
             return new SimpleDateFormat("dd MMM yyyy", new Locale("es", "ES"))

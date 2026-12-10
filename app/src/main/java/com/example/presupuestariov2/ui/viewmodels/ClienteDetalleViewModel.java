@@ -14,6 +14,7 @@ import com.example.presupuestariov2.ui.viewmodels.state.UiStatus;
 import java.util.ArrayList;
 import java.util.List;
 
+// ViewModel de la ficha de cliente (capa ViewModel). Sobrevive a la rotación
 public class ClienteDetalleViewModel extends BaseViewModel {
 
     private static final String TAG = "VM_ClienteDetalle";
@@ -34,6 +35,7 @@ public class ClienteDetalleViewModel extends BaseViewModel {
         return TAG;
     }
 
+    // Carga cliente y presupuestos en un hilo secundario y los publica con postValue
     public void load(long clientDbId) {
         status.setValue(UiStatus.LOADING);
         Log.d(TAG, "load: inicio id=" + clientDbId);

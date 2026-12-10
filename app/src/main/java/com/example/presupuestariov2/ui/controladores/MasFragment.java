@@ -21,6 +21,7 @@ import com.example.presupuestariov2.ui.viewmodels.MasViewModel;
 import com.example.presupuestariov2.utils.PreferencesManager;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
+// Pantalla "Más": perfil, modo oscuro, plazo de cobro y cerrar sesión (capa Vista)
 public class MasFragment extends BaseFragment {
 
     private static final String TAG = "UI_Mas";
@@ -33,6 +34,7 @@ public class MasFragment extends BaseFragment {
 
     public MasFragment() {}
 
+    // Ciclo de vida: infla el layout del fragment
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -40,6 +42,7 @@ public class MasFragment extends BaseFragment {
         return inflater.inflate(R.layout.fragment_mas, container, false);
     }
 
+    // Enlaza las vistas y los clicks de las opciones
     @Override
     protected void setupViews(View root) {
         Log.d(TAG, "setupViews");
@@ -62,6 +65,7 @@ public class MasFragment extends BaseFragment {
         }
     }
 
+    // Observa los LiveData del ViewModel (usuario, tema, plazo, logout)
     @Override
     protected void observeViewModel() {
         viewModel = new ViewModelProvider(this).get(MasViewModel.class);
@@ -97,6 +101,7 @@ public class MasFragment extends BaseFragment {
         viewModel.load();
     }
 
+    // Diálogo para elegir los días de vencimiento de los cobros
     private void showDueDaysDialog() {
         if (getContext() == null) return;
         int[] options = PreferencesManager.DUE_DAYS_OPTIONS;
@@ -120,6 +125,7 @@ public class MasFragment extends BaseFragment {
                 .show();
     }
 
+    // Pide confirmación antes de cerrar sesión
     private void confirmLogout() {
         if (getContext() == null) return;
         new AlertDialog.Builder(requireContext())
@@ -130,6 +136,7 @@ public class MasFragment extends BaseFragment {
                 .show();
     }
 
+    // Vuelve al login borrando las pantallas anteriores (CLEAR_TASK)
     private void openLogin() {
         if (getActivity() == null) return;
         Intent intent = new Intent(getActivity(), LoginActivity.class);
@@ -138,6 +145,7 @@ public class MasFragment extends BaseFragment {
         getActivity().finish();
     }
 
+    // Ciclo de vida: se sueltan las vistas para no perder memoria
     @Override
     public void onDestroyView() {
         super.onDestroyView();

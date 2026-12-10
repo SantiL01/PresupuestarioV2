@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+// ViewModel de la lista de presupuestos (capa ViewModel)
 public class PresupuestosViewModel extends BaseViewModel {
 
     private static final String TAG = "VM_Presupuestos";
@@ -32,6 +33,7 @@ public class PresupuestosViewModel extends BaseViewModel {
         return TAG;
     }
 
+    // Carga los presupuestos en un hilo secundario y los publica con postValue
     public void load() {
         status.setValue(UiStatus.LOADING);
         Log.d(TAG, "load: inicio");
@@ -52,11 +54,13 @@ public class PresupuestosViewModel extends BaseViewModel {
         });
     }
 
+    // Guarda el texto del buscador y filtra
     public void setQuery(String value) {
         query = value != null ? value : "";
         applyFilter(query);
     }
 
+    // Filtra la lista guardada en cache según el texto buscado
     private void applyFilter(String value) {
         List<Budget> source;
         synchronized (cache) {
@@ -89,6 +93,7 @@ public class PresupuestosViewModel extends BaseViewModel {
         return notice;
     }
 
+    // Limpia el aviso ya mostrado
     public void consumeNotice() {
         notice.setValue(null);
     }
@@ -115,6 +120,7 @@ public class PresupuestosViewModel extends BaseViewModel {
         });
     }
 
+    // Cambia el estado del presupuesto y recarga la lista
     public void changeStatus(Budget budget, Budget.Status newStatus) {
         if (budget == null || newStatus == null) return;
         Log.d(TAG, "changeStatus: " + budget.getId() + " -> " + newStatus);

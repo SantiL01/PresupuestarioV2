@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
+// Pantalla de inicio: saludo, total por cobrar y cobros pendientes (capa Vista)
 public class HomeFragment extends BaseFragment {
 
     private static final String TAG = "UI_Home";
@@ -47,6 +48,7 @@ public class HomeFragment extends BaseFragment {
 
     public HomeFragment() {}
 
+    // Ciclo de vida: infla el layout del fragment
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -54,6 +56,7 @@ public class HomeFragment extends BaseFragment {
         return inflater.inflate(R.layout.fragment_home, container, false);
     }
 
+    // Enlaza las vistas y los accesos rápidos
     @Override
     protected void setupViews(View root) {
         Log.d(TAG, "setupViews");
@@ -102,6 +105,7 @@ public class HomeFragment extends BaseFragment {
         }
     }
 
+    // Observa los LiveData del ViewModel y actualiza la pantalla
     @Override
     protected void observeViewModel() {
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
@@ -165,12 +169,14 @@ public class HomeFragment extends BaseFragment {
         tvGreetingTime.setText(text);
     }
 
+    // Ciclo de vida: recarga los datos cada vez que vuelve la pantalla
     @Override
     public void onResume() {
         super.onResume();
         if (viewModel != null) viewModel.load();
     }
 
+    // Ciclo de vida: se sueltan las vistas para no perder memoria
     @Override
     public void onDestroyView() {
         super.onDestroyView();

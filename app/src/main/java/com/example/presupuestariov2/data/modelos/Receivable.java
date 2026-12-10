@@ -1,7 +1,9 @@
 package com.example.presupuestariov2.data.modelos;
 
+// Modelo de cobro: lo que un cliente tiene que pagar (capa Modelo)
 public class Receivable {
 
+    // Estados posibles del cobro
     public enum Status {
         PENDIENTE,
         VENCIDO,

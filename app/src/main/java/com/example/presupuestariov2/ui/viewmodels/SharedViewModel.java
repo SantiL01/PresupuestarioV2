@@ -11,6 +11,7 @@ import com.example.presupuestariov2.data.repository.DataManager;
 import com.example.presupuestariov2.ui.viewmodels.base.BaseViewModel;
 import com.example.presupuestariov2.ui.viewmodels.state.UiStatus;
 
+// ViewModel de MainActivity: crea clientes y cobros desde el botón + y avisa para refrescar
 public class SharedViewModel extends BaseViewModel {
 
     private static final String TAG = "VM_Shared";
@@ -36,6 +37,7 @@ public class SharedViewModel extends BaseViewModel {
         return TAG;
     }
 
+    // Crea un cliente en un hilo secundario y avisa que hay que refrescar
     public void createClient(String name, String email, String phone) {
         if (name == null || name.trim().isEmpty()) {
             notice.setValue("El nombre es obligatorio.");
@@ -66,6 +68,7 @@ public class SharedViewModel extends BaseViewModel {
         });
     }
 
+    // Crea un cobro en un hilo secundario y avisa que hay que refrescar
     public void createReceivable(String clientName, String code, double amount) {
         if (clientName == null || clientName.isEmpty() || code == null || code.isEmpty()) {
             notice.setValue("Debe completar todos los datos.");
@@ -95,10 +98,12 @@ public class SharedViewModel extends BaseViewModel {
         });
     }
 
+    // Marca el aviso de refresco como ya atendido
     public void consumeRefreshClients() {
         refreshClients.setValue(false);
     }
 
+    // Marca el aviso de refresco como ya atendido
     public void consumeRefreshReceivables() {
         refreshReceivables.setValue(false);
     }

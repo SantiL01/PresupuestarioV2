@@ -21,6 +21,7 @@ import com.example.presupuestariov2.utils.PreferencesManager;
 import java.util.ArrayList;
 import java.util.List;
 
+// ViewModel del formulario de presupuesto: ítems, total, guardar y PDF (capa ViewModel)
 public class NuevoPresupuestoViewModel extends BaseViewModel {
 
     private static final String TAG = "VM_NuevoPresupuesto";
@@ -84,6 +85,7 @@ public class NuevoPresupuestoViewModel extends BaseViewModel {
         return TAG;
     }
 
+    // Carga los clientes para el Spinner en un hilo secundario
     public void loadClients() {
         status.setValue(UiStatus.LOADING);
         Log.d(TAG, "loadClients: inicio");
@@ -101,6 +103,7 @@ public class NuevoPresupuestoViewModel extends BaseViewModel {
         });
     }
 
+    // Carga un presupuesto existente para editarlo
     public void loadForEdit(long budgetDbId) {
         if (budgetDbId <= 0 || editingId == budgetDbId) return;
         editingId = budgetDbId;
@@ -119,6 +122,7 @@ public class NuevoPresupuestoViewModel extends BaseViewModel {
         });
     }
 
+    // Agrega un ítem a la lista y recalcula el total
     public void addItem(String descripcion, double cantidad, String unidad, double precio) {
         try {
             if (descripcion == null || descripcion.trim().isEmpty()) {
@@ -136,6 +140,7 @@ public class NuevoPresupuestoViewModel extends BaseViewModel {
         }
     }
 
+    // Quita un ítem y recalcula el total
     public void removeItem(int position) {
         try {
             List<BudgetItem> current = items.getValue() != null
@@ -157,10 +162,12 @@ public class NuevoPresupuestoViewModel extends BaseViewModel {
         updateTotal(current);
     }
 
+    // Actualiza el texto del total (LiveData)
     private void updateTotal(List<BudgetItem> list) {
         totalText.setValue(FormatUtils.money(sum(list)));
     }
 
+    // Suma los subtotales de los ítems
     private double sum(List<BudgetItem> list) {
         double total = 0;
         for (BudgetItem it : list) {
@@ -173,6 +180,7 @@ public class NuevoPresupuestoViewModel extends BaseViewModel {
         return total;
     }
 
+    // Valida y guarda el presupuesto; si se está editando llama a update
     public void save(String clientName, String descripcionServicio) {
         List<BudgetItem> current = items.getValue() != null
                 ? new ArrayList<>(items.getValue()) : new ArrayList<>();
@@ -216,6 +224,7 @@ public class NuevoPresupuestoViewModel extends BaseViewModel {
         });
     }
 
+    // Actualiza un presupuesto que ya existe
     private void update(String clientName, String descripcionServicio, List<BudgetItem> current) {
         Budget original = editingBudget.getValue();
         if (original == null) {
@@ -287,10 +296,12 @@ public class NuevoPresupuestoViewModel extends BaseViewModel {
         });
     }
 
+    // Limpia el evento del PDF para que no se repita (ej: al rotar)
     public void consumePdfUri() {
         pdfUri.setValue(null);
     }
 
+    // Limpia el evento de guardado para que no se repita
     public void consumeSaved() {
         saved.setValue(false);
     }

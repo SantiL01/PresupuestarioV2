@@ -6,6 +6,7 @@ import android.util.Log;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
+// Guarda configuraciones con SharedPreferences (singleton): tema, plazo de cobro y sesión
 public class PreferencesManager {
 
     private static final String TAG = "Utils_Prefs";
@@ -23,6 +24,7 @@ public class PreferencesManager {
 
     private PreferencesManager() {}
 
+    // Singleton: siempre se usa la misma instancia
     public static PreferencesManager getInstance() {
         if (instance == null) {
             synchronized (PreferencesManager.class) {
@@ -34,6 +36,7 @@ public class PreferencesManager {
         return instance;
     }
 
+    // Se inicializa con el Context de la aplicación
     public synchronized void init(Context context) {
         if (prefs != null) return;
         prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
@@ -84,12 +87,14 @@ public class PreferencesManager {
         return getSessionUserId() > 0;
     }
 
+    // Guarda el id del usuario logueado (sesión iniciada)
     public void startSession(long userId) {
         if (prefs == null || userId <= 0) return;
         prefs.edit().putLong(KEY_SESSION_USER_ID, userId).apply();
         Log.i(TAG, "startSession " + userId);
     }
 
+    // Borra la sesión (cerrar sesión)
     public void clearSession() {
         if (prefs == null) return;
         prefs.edit().remove(KEY_SESSION_USER_ID).apply();

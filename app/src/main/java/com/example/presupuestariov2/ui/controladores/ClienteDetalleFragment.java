@@ -23,6 +23,7 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Locale;
 
+// Pantalla de ficha de cliente (capa Vista). Hereda de BaseFragment
 public class ClienteDetalleFragment extends BaseFragment {
 
     private static final String TAG = "UI_ClienteDetalle";
@@ -39,6 +40,7 @@ public class ClienteDetalleFragment extends BaseFragment {
 
     public ClienteDetalleFragment() {}
 
+    // Crea el fragment pasándole el id del cliente en un Bundle
     public static ClienteDetalleFragment newInstance(long clientDbId) {
         ClienteDetalleFragment f = new ClienteDetalleFragment();
         Bundle args = new Bundle();
@@ -47,6 +49,7 @@ public class ClienteDetalleFragment extends BaseFragment {
         return f;
     }
 
+    // Ciclo de vida: infla el layout del fragment
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -54,6 +57,7 @@ public class ClienteDetalleFragment extends BaseFragment {
         return inflater.inflate(R.layout.fragment_cliente_detalle, container, false);
     }
 
+    // Enlaza las vistas y configura la lista de presupuestos
     @Override
     protected void setupViews(View root) {
         Log.d(TAG, "setupViews");
@@ -85,6 +89,7 @@ public class ClienteDetalleFragment extends BaseFragment {
         }
     }
 
+    // Observa los LiveData del ViewModel y actualiza la pantalla
     @Override
     protected void observeViewModel() {
         viewModel = new ViewModelProvider(this).get(ClienteDetalleViewModel.class);
@@ -121,6 +126,7 @@ public class ClienteDetalleFragment extends BaseFragment {
         if (viewModel != null) viewModel.load(clientDbId);
     }
 
+    // Ciclo de vida: se sueltan las vistas para no perder memoria
     @Override
     public void onDestroyView() {
         super.onDestroyView();

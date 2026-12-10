@@ -1,5 +1,6 @@
 package com.example.presupuestariov2.data.modelos;
 
+// Modelo del usuario logueado (capa Modelo)
 public class User {
 
     private long dbId;
@@ -16,6 +17,7 @@ public class User {
     public long getDbId() { return dbId; }
     public void setDbId(long dbId) { this.dbId = dbId; }
 
+    // Iniciales para el avatar del perfil
     public String getInitials() {
         if (name.isEmpty()) return "";
         String[] parts = name.trim().split("\\s+");

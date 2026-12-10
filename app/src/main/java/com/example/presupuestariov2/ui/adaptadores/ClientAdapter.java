@@ -16,8 +16,10 @@ import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 
+// Adaptador del RecyclerView de clientes (capa Vista)
 public class ClientAdapter extends RecyclerView.Adapter<ClientAdapter.ClientViewHolder> {
 
+    // Interfaz para avisarle al Fragment qué cliente se tocó
     public interface OnClientClickListener {
         void onClientClick(Client client);
     }
@@ -49,6 +51,7 @@ public class ClientAdapter extends RecyclerView.Adapter<ClientAdapter.ClientView
         notifyDataSetChanged();
     }
 
+    // Infla el layout de cada fila
     @NonNull
     @Override
     public ClientViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -57,6 +60,7 @@ public class ClientAdapter extends RecyclerView.Adapter<ClientAdapter.ClientView
         return new ClientViewHolder(view);
     }
 
+    // Carga los datos del cliente en la fila (avatar, nombre, totales)
     @Override
     public void onBindViewHolder(@NonNull ClientViewHolder holder, int position) {
         Client client = items.get(position);
@@ -85,6 +89,7 @@ public class ClientAdapter extends RecyclerView.Adapter<ClientAdapter.ClientView
         return items.size();
     }
 
+    // ViewHolder: guarda las vistas de la fila para no buscarlas cada vez
     static class ClientViewHolder extends RecyclerView.ViewHolder {
         TextView tvInitials;
         TextView tvName;

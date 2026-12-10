@@ -3,8 +3,10 @@ package com.example.presupuestariov2.data.modelos;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+// Modelo de presupuesto que usa la vista (capa Modelo). Encapsulamiento: atributos privados con getters
 public class Budget {
 
+    // Estados posibles de un presupuesto
     public enum Status {
         BORRADOR,
         ENVIADO,
@@ -71,6 +73,7 @@ public class Budget {
         return Collections.unmodifiableList(items);
     }
 
+    // Devuelve una copia de los ítems para no modificar la lista original (encapsulamiento)
     public List<BudgetItem> getItemsCopy() {
         return new ArrayList<>(items);
     }

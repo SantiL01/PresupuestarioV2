@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+// ViewModel de la lista de clientes (capa ViewModel)
 public class ClientesViewModel extends BaseViewModel {
 
     private static final String TAG = "VM_Clientes";
@@ -31,6 +32,7 @@ public class ClientesViewModel extends BaseViewModel {
         return TAG;
     }
 
+    // Carga los clientes en un hilo secundario y los publica con postValue
     public void load() {
         status.setValue(UiStatus.LOADING);
         Log.d(TAG, "load: inicio");
@@ -51,11 +53,13 @@ public class ClientesViewModel extends BaseViewModel {
         });
     }
 
+    // Guarda el texto del buscador y filtra
     public void setQuery(String value) {
         query = value != null ? value : "";
         applyFilter(query);
     }
 
+    // Filtra la lista guardada en cache según el texto buscado
     private void applyFilter(String value) {
         List<Client> source;
         synchronized (cache) {

@@ -8,6 +8,7 @@ import androidx.room.Update;
 
 import java.util.List;
 
+// DAO de Room para cobros (capa Modelo)
 @Dao
 public interface ReceivableDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
@@ -22,9 +23,11 @@ public interface ReceivableDao {
     @Query("SELECT * FROM receivables ORDER BY id DESC")
     List<ReceivableEntity> getAll();
 
+    // Cobro asociado a un presupuesto
     @Query("SELECT * FROM receivables WHERE budgetId = :budgetDbId LIMIT 1")
     ReceivableEntity getByBudgetId(long budgetDbId);
 
+    // Actualiza cliente y monto del cobro cuando se edita su presupuesto
     @Query("UPDATE receivables SET amount = :amount, clientId = :clientId WHERE budgetId = :budgetDbId")
     void updateForBudget(long budgetDbId, long clientId, double amount);
 

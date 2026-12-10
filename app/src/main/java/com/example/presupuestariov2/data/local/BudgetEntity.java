@@ -1,11 +1,12 @@
 package com.example.presupuestariov2.data.local;
-
+//room
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.ForeignKey;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+// Entidad de Room (capa Modelo): cada fila de la tabla "budgets" es un presupuesto
 @Entity(tableName = "budgets",
         foreignKeys = @ForeignKey(entity = ClientEntity.class,
                 parentColumns = "id", childColumns = "clientId",

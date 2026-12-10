@@ -6,6 +6,7 @@ import androidx.room.ForeignKey;
 import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
+// Entidad de Room para cobros, con claves foráneas a cliente y presupuesto (borrado en CASCADE)
 @Entity(tableName = "receivables",
         foreignKeys = {
                 @ForeignKey(entity = ClientEntity.class,

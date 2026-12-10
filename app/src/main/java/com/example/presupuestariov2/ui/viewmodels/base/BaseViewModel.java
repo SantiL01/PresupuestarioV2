@@ -8,7 +8,8 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.presupuestariov2.ui.viewmodels.state.UiStatus;
 import com.example.presupuestariov2.utils.AppExecutors;
-
+//hilos y estados
+// Clase base de los ViewModels (herencia): estado de carga y errores para todos
 public abstract class BaseViewModel extends ViewModel {
 
     protected final MutableLiveData<UiStatus> status = new MutableLiveData<>(UiStatus.LOADING);
@@ -22,6 +23,7 @@ public abstract class BaseViewModel extends ViewModel {
         return errorMessage;
     }
 
+    // Ejecuta la tarea en un hilo secundario; si falla avisa el error con postValue
     protected void runInBackground(Runnable task) {
         AppExecutors.getInstance().diskIO().execute(() -> {
             try {
@@ -34,5 +36,6 @@ public abstract class BaseViewModel extends ViewModel {
         });
     }
 
+    // Cada ViewModel define su etiqueta para el Log
     protected abstract String getTag();
 }
